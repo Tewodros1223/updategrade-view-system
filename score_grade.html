@@ -1,0 +1,4059 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf--8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>School Score System</title>
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+        margin: 0;
+        background-color: rgb(210, 243, 190);
+        color: #222;
+        min-height: 100vh;
+        display: flex;
+        box-sizing: border-box;
+        flex-direction: column;
+      }
+      header {
+        position: sticky;
+        top: 0;
+        width: 100%;
+        background-color: black;
+        color: #fff;
+        padding: 10px 20px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border-bottom: 4px solid #8cb300;
+        z-index: 1000;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      header .logo {
+        font-size: clamp(18px, 5vw, 24px);
+        font-weight: bold;
+      }
+      header nav {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin: 10px 0;
+      }
+      header nav a {
+        color: #fff;
+        text-decoration: none;
+        font-size: clamp(14px, 4vw, 16px);
+        padding: 5px 10px;
+        border-radius: 4px;
+        transition: background 0.2s;
+      }
+      header nav a:hover,
+      header nav a:focus {
+        background: #0056b3;
+        outline: none;
+      }
+      header .user-greeting {
+        font-size: clamp(12px, 3.5vw, 14px);
+        background-color: #1d8ae9;
+        padding: 4px;
+        border-radius: 3px;
+      }
+      footer {
+        background: #000;
+        color: #fff;
+        padding: 10px 20px;
+        text-align: center;
+        margin-top: auto;
+      }
+      footer a {
+        color: #4da8ff;
+        text-decoration: none;
+      }
+      footer a:hover,
+      footer a:focus {
+        text-decoration: underline;
+        outline: none;
+      }
+      .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin: 18px;
+        flex-wrap: wrap;
+      }
+      .sign-out-btn {
+        background: #d9534f;
+        color: #fff;
+        border: none;
+        padding: 8px 12px;
+        border-radius: 6px;
+        cursor: pointer;
+        font-size: clamp(12px, 3.5vw, 14px);
+      }
+      .sign-out-btn:hover,
+      .sign-out-btn:focus {
+        background: #c9302c;
+        outline: none;
+      }
+      .container {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        margin: 18px;
+        flex: 1;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      .card {
+        background: #fff;
+        padding: 16px;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        width: 100%;
+        max-width: 1200px;
+        min-width: 280px;
+        box-sizing: border-box;
+      }
+      h1,
+      h2 {
+        margin: 4px 0 12px 0;
+        font-size: clamp(18px, 5vw, 24px);
+      }
+      label {
+        display: block;
+        margin-top: 8px;
+        font-size: clamp(12px, 3.5vw, 14px);
+      }
+      input,
+      select,
+      textarea,
+      button {
+        width: 100%;
+        padding: 8px;
+        margin-top: 6px;
+        box-sizing: border-box;
+        border-radius: 6px;
+        border: 1px solid #cfd8dc;
+        font-family: inherit;
+        font-size: clamp(12px, 3.5vw, 14px);
+      }
+      button.primary {
+        background: #007bff;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      button.primary:hover,
+      button.primary:focus {
+        background: #0056b3;
+        outline: none;
+      }
+      button.primary:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+      }
+      button.secondary {
+        background: #6c757d;
+        color: #fff;
+        border: none;
+        cursor: pointer;
+      }
+      button.secondary:hover,
+      button.secondary:focus {
+        background: #5a6268;
+        outline: none;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 10px;
+        overflow-x: auto;
+      }
+      th,
+      td {
+        border: 1px solid #e0e0e0;
+        padding: 8px;
+        text-align: center;
+        font-size: clamp(11px, 3vw, 13px);
+        white-space: wrap;
+      }
+      th {
+        background: #007bff;
+        color: #fff;
+      }
+      .status-pass {
+        color: green;
+        font-weight: bold;
+      }
+      .status-fail {
+        color: red;
+        font-weight: bold;
+      }
+      .comment-block {
+        border: 1px solid #e0e0e0;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 8px;
+      }
+      .response {
+        background: #e8f4ff;
+        padding: 8px;
+        border-left: 4px solid #007bff;
+        border-radius: 4px;
+      }
+      .error-message,
+      .success-message {
+        padding: 12px;
+        margin-top: 8px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        display: none; /* Initially hidden */
+        font-weight: bold;
+      }
+      .error-message {
+        color: #721c24;
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+      }
+      .success-message {
+        color: #155724;
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+      }
+      .inline {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .small-input {
+        width: clamp(100px, 30vw, 120px);
+      }
+      .login-container {
+        max-width: 400px;
+        margin: 50px auto;
+        padding: 20px;
+        background: white;
+        border-radius: 8px;
+        box-shadow: rgba(126, 230, 9, 0.17) 0px -23px 25px 0px inset,
+          rgba(0, 0, 0, 0.15) 0px -36px 30px 0px inset,
+          rgba(237, 253, 4, 0.932) 0px -79px 40px 0px inset,
+          rgba(0, 0, 0, 0.973) 0px 2px 1px, rgba(224, 9, 9, 0.09) 0px 4px 2px,
+          rgba(241, 5, 5, 0.925) 0px 8px 4px,
+          rgba(24, 4, 207, 0.09) 0px 16px 8px,
+          rgba(240, 236, 236, 0.09) 0px 32px 16px;
+      }
+      .login-title {
+        text-align: center;
+        margin-bottom: 20px;
+      }
+      .role-selector {
+        margin: 20px 0;
+        text-align: center;
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .role-btn {
+        padding: 10px 15px;
+        background: #e0e0e0;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+        font-size: clamp(12px, 3.5vw, 14px);
+      }
+      .role-btn.active {
+        background: #007bff;
+        color: white;
+      }
+      .role-btn:hover,
+      .role-btn:focus {
+        background: #0056b3;
+        color: white;
+        outline: none;
+      }
+      .hidden {
+        display: none;
+      }
+      .credential-box {
+        background: #dff0d8;
+        padding: 10px;
+        border-radius: 6px;
+        margin-top: 10px;
+      }
+      .average-column {
+        display: none;
+      }
+      .pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .pagination button {
+        padding: 5px 10px;
+        border: 1px solid #007bff;
+        background: white;
+        cursor: pointer;
+      }
+      .pagination button:disabled {
+        background: #e0e0e0;
+        cursor: not-allowed;
+      }
+      .search-bar {
+        margin-bottom: 10px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .search-bar input {
+        width: clamp(150px, 40vw, 200px);
+      }
+      .checkbox-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 6px;
+      }
+      .checkbox-group label {
+        display: inline-flex;
+        align-items: center;
+        margin: 0;
+      }
+      @media (max-width: 900px) {
+        .container {
+          margin: 10px;
+        }
+        header {
+          padding: 10px;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+        header nav {
+          flex-direction: row;
+          gap: 8px;
+          width: 100%;
+          justify-content: center;
+        }
+        .card {
+          min-width: 100%;
+        }
+        .top-bar {
+          flex-direction: column;
+          align-items: flex-start;
+          gap: 10px;
+        }
+        .inline {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .small-input {
+          width: 100%;
+        }
+        table {
+          display: block;
+          overflow-x: auto;
+          white-space: nowrap;
+        }
+        th,
+        td {
+          font-size: clamp(10px, 2.5vw, 12px);
+          padding: 6px;
+        }
+      }
+      @media (max-width: 600px) {
+        .login-container {
+          margin: 20px 10px;
+          padding: 15px;
+        }
+        h1,
+        h2 {
+          font-size: clamp(16px, 4.5vw, 20px);
+        }
+        label,
+        input,
+        select,
+        textarea,
+        button {
+          font-size: clamp(11px, 3vw, 13px);
+        }
+        .role-selector {
+          flex-direction: column;
+          gap: 8px;
+        }
+        .role-btn,
+        .sign-out-btn {
+          width: 100%;
+          max-width: 200px;
+          margin: 0 auto;
+        }
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.1.1",
+    "react-dom/": "https://esm.sh/react-dom@^19.1.1/",
+    "react/": "https://esm.sh/react@^19.1.1/"
+  }
+}
+</script>
+</head>
+  <body>
+    <!-- Header -->
+    <header>
+      <div class="logo">Registration and Result View System</div>
+      <div class="user-greeting" id="userGreeting" aria-live="polite"></div>
+      <nav
+        id="headerNav"
+        style="backdrop-filter: blur(10px); width: 100%; padding: 10px"
+      ></nav>
+    </header>
+    <!-- Login Page -->
+    <div id="loginPage" class="login-container">
+      <h1 class="login-title">Login</h1>
+      <div class="role-selector">
+        <button
+          class="role-btn active"
+          onclick="setRole('student')"
+          aria-label="Select Student Role"
+        >
+          Student
+        </button>
+        <button
+          class="role-btn"
+          onclick="setRole('teacher')"
+          aria-label="Select Teacher Role"
+        >
+          Teacher
+        </button>
+        <button
+          class="role-btn"
+          onclick="setRole('admin')"
+          aria-label="Select Admin Role"
+        >
+          Admin
+        </button>
+      </div>
+      <form id="loginForm" onsubmit="login(event)">
+        <input type="hidden" id="role" value="student" />
+        <label for="username">Username:</label>
+        <input type="text" id="username" required aria-required="true" />
+        <label for="password">Password:</label>
+        <input type="password" id="password" required aria-required="true" />
+        <div class="inline">
+          <button
+            type="reset"
+            class="secondary"
+            onclick="showSuccess('loginMessage', 'Form cleared')"
+          >
+            Clear
+          </button>
+          <button type="submit" class="primary" id="loginButton">Login</button>
+        </div>
+        <div
+          id="loginMessage"
+          class="error-message"
+          aria-live="assertive"
+        ></div>
+      </form>
+      <button
+        onclick="showPage('changePasswordPage')"
+        class="secondary"
+        style="margin-top: 10px"
+      >
+        Change Password
+      </button>
+    </div>
+    <!-- Change Password Page -->
+    <div id="changePasswordPage" class="login-container hidden">
+      <h1 class="login-title">Change Password</h1>
+      <form id="changePasswordForm" onsubmit="changePassword(event)">
+        <label for="changeUsername">Username:</label>
+        <input type="text" id="changeUsername" required aria-required="true" />
+        <label for="currentPassword">Current Password:</label>
+        <input
+          type="password"
+          id="currentPassword"
+          required
+          aria-required="true"
+        />
+        <label for="newPassword">New Password:</label>
+        <input type="password" id="newPassword" required aria-required="true" />
+        <label for="confirmPassword">Confirm New Password:</label>
+        <input
+          type="password"
+          id="confirmPassword"
+          required
+          aria-required="true"
+        />
+        <div class="inline">
+          <button
+            type="reset"
+            class="secondary"
+            onclick="showSuccess('changePasswordMessage', 'Form cleared')"
+          >
+            Clear
+          </button>
+          <button type="submit" class="primary">Change Password</button>
+        </div>
+        <div id="changePasswordMessage" class="error-message"></div>
+      </form>
+      <button
+        onclick="showPage('loginPage')"
+        class="secondary"
+        style="margin-top: 10px"
+      >
+        Back to Login
+      </button>
+    </div>
+    <!-- Register Page (Admin/Teacher only) -->
+    <div id="registerPage" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1 id="studentRegisterTitle">Register New Student</h1>
+          <small>Grades 9 — 12 • Admin Panel</small>
+        </div>
+        <div>
+          <button
+            class="sign-out-btn"
+            onclick="signOut()"
+            aria-label="Sign Out"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+      <div class="container">
+        <div class="card">
+          <h2>Register Student</h2>
+          <label for="firstName">First Name:</label>
+          <input
+            type="text"
+            id="firstName"
+            placeholder="First Name"
+            required
+            aria-required="true"
+          />
+          <label for="middleName">Middle Name:</label>
+          <input
+            type="text"
+            id="middleName"
+            placeholder="Middle Name"
+            required
+            aria-required="true"
+          />
+          <label for="lastName">Last Name:</label>
+          <input
+            type="text"
+            id="lastName"
+            placeholder="Last Name"
+            required
+            aria-required="true"
+          />
+          <label for="phone">Student Phone Number:</label>
+          <input
+            type="tel"
+            id="phone"
+            placeholder="Phone Number"
+            required
+            aria-required="true"
+          />
+          <label for="emergencyName">Emergency Contact Name:</label>
+          <input
+            type="text"
+            id="emergencyName"
+            placeholder="Emergency Contact"
+            required
+            aria-required="true"
+          />
+          <label for="emergencyPhone">Emergency Contact Phone:</label>
+          <input
+            type="tel"
+            id="emergencyPhone"
+            placeholder="Emergency Phone"
+            required
+            aria-required="true"
+          />
+          <label for="gender">Student Gender:</label>
+          <select id="gender" required aria-required="true">
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+          <label for="grade">Grade:</label>
+          <select
+            id="grade"
+            onchange="toggleStreamSelection()"
+            required
+            aria-required="true"
+          >
+            <option value="">Select Grade</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label id="streamLabel" class="hidden" for="stream">Stream:</label>
+          <select id="stream" class="hidden">
+            <option value="">Select Stream</option>
+            <option value="Natural Science">Natural Science</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+          <label for="section">Section:</label>
+          <select id="section" required aria-required="true"></select>
+          <button
+            id="registerBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="registerStudent()"
+          >
+            Register Student
+          </button>
+          <div id="registerMsg" class="success-message"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Teacher Dashboard -->
+    <div id="teacherPage" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1>Teacher Dashboard</h1>
+          <small
+            >Enter Scores • View Comments • Manage Students • Assign Behavior
+            Grades</small
+          >
+        </div>
+        <div>
+          <button
+            class="sign-out-btn"
+            onclick="signOut()"
+            aria-label="Sign Out"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+      <div class="container">
+        <div class="card">
+          <div
+            id="teacherInfo"
+            style="
+              margin-bottom: 15px;
+              padding: 10px;
+              background: #e8f4ff;
+              border-radius: 6px;
+            "
+          ></div>
+          <h2>Enter/Update Scores</h2>
+          <label for="teacherGrade">Grade:</label>
+          <select
+            id="teacherGrade"
+            onchange="populateStudentSelects()"
+            aria-label="Select Grade"
+          ></select>
+          <label for="teacherSection">Section:</label>
+          <select
+            id="teacherSection"
+            onchange="populateStudentSelects()"
+            aria-label="Select Section"
+          ></select>
+          <label for="teacherStudentSelect">Choose Student:</label>
+          <div class="inline">
+            <select
+              id="teacherStudentSelect"
+              aria-label="Select Student"
+            ></select>
+            <input
+              id="teacherStudentId"
+              class="small-input"
+              placeholder="Or type ID"
+              aria-label="Student ID"
+            />
+            <input
+              id="teacherStudentName"
+              class="small-input"
+              placeholder="Student Name"
+              aria-label="Student Name"
+              disabled
+            />
+          </div>
+          <label for="teacherSubject">Subject:</label>
+          <select id="teacherSubject" aria-label="Select Subject"></select>
+          <label for="teacherTerm">Term:</label>
+          <select id="teacherTerm" aria-label="Select Term">
+            <option>Term 1</option>
+            <option>Term 2</option>
+          </select>
+          <label for="teacherExam">Exam Type:</label>
+          <select id="teacherExam" aria-label="Select Exam Type">
+            <option>Assignment</option>
+            <option>Midterm</option>
+            <option>Final</option>
+            <option>Quiz</option>
+          </select>
+          <label for="teacherScore">Score (0–100):</label>
+          <input
+            id="teacherScore"
+            type="number"
+            min="0"
+            max="100"
+            aria-label="Enter Score"
+          />
+          <button
+            id="submitScoreBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="submitScore()"
+          >
+            Submit/Update Score
+          </button>
+          <div id="teacherMsg" class="success-message"></div>
+        </div>
+        <div class="card">
+          <h2>Assign Behavior Grade</h2>
+          <label for="teacherBehaviorGrade">Grade:</label>
+          <select
+            id="teacherBehaviorGrade"
+            onchange="populateBehaviorStudentSelects()"
+            aria-label="Select Grade"
+          ></select>
+          <label for="teacherBehaviorSection">Section:</label>
+          <select
+            id="teacherBehaviorSection"
+            onchange="populateBehaviorStudentSelects()"
+            aria-label="Select Section"
+          ></select>
+          <label for="teacherBehaviorStudentSelect">Choose Student:</label>
+          <select
+            id="teacherBehaviorStudentSelect"
+            aria-label="Select Student"
+          ></select>
+          <label for="teacherBehaviorScore">Behavior Grade (A-E):</label>
+          <select id="teacherBehaviorScore" aria-label="Select Behavior Grade">
+            <option value="">Select Behavior Grade</option>
+            <option value="A">A</option>
+            <option value="B">B</option>
+            <option value="C">C</option>
+            <option value="D">D</option>
+            <option value="E">E</option>
+          </select>
+          <label for="teacherBehaviorTerm">Term:</label>
+          <select id="teacherBehaviorTerm" aria-label="Select Term">
+            <option>Term 1</option>
+            <option>Term 2</option>
+          </select>
+          <button
+            id="submitBehaviorBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="submitBehaviorGrade()"
+          >
+            Submit/Update Behavior Grade
+          </button>
+          <div id="teacherBehaviorMsg" class="success-message"></div>
+        </div>
+        <div class="card">
+          <h2>Pending Comments</h2>
+          <div id="teacherCommentsContainer"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Student Dashboard -->
+    <div id="studentPage" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1>Student Dashboard</h1>
+          <small
+            >View Scores • Check Status • View Behavior • Communicate with
+            Teachers</small
+          >
+        </div>
+        <div>
+          <button
+            class="sign-out-btn"
+            onclick="signOut()"
+            aria-label="Sign Out"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+      <div class="container">
+        <div class="card">
+          <h2>My Scores</h2>
+          <label for="viewTerm">Term:</label>
+          <select id="viewTerm" aria-label="Select Term">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="All">All</option>
+          </select>
+          <button
+            id="viewScoresBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="viewScores()"
+          >
+            View Scores
+          </button>
+          <div id="scoresTable" style="margin-top: 14px"></div>
+          <button
+            id="exportScoresBtn"
+            class="secondary"
+            style="margin-top: 10px"
+            onclick="exportScores()"
+          >
+            Export Scores as CSV
+          </button>
+        </div>
+        <div class="card">
+          <h2>My Behavior Grades</h2>
+          <label for="viewBehaviorTerm">Term:</label>
+          <select id="viewBehaviorTerm" aria-label="Select Term">
+            <option value="Term 1">Term 1</option>
+            <option value="Term 2">Term 2</option>
+            <option value="All">All</option>
+          </select>
+          <button
+            id="viewBehaviorBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="viewBehaviorGrades()"
+          >
+            View Behavior Grades
+          </button>
+          <div id="behaviorTable" style="margin-top: 14px"></div>
+        </div>
+        <div class="card">
+          <h2>Send Comment/Question</h2>
+          <label for="commentTeacher">Select Teacher:</label>
+          <select id="commentTeacher" aria-label="Select Teacher"></select>
+          <textarea
+            id="studentComment"
+            rows="3"
+            placeholder="Write your comment or question..."
+            aria-label="Enter Comment"
+          ></textarea>
+          <button
+            id="sendCommentBtn"
+            class="primary"
+            style="margin-top: 8px"
+            onclick="sendComment()"
+          >
+            Send Comment
+          </button>
+          <div id="studentCommentMsg" class="success-message"></div>
+          <h3 style="margin-top: 20px">My Comments</h3>
+          <div id="studentCommentsList"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Admin Dashboard -->
+    <div id="adminPage" class="hidden">
+      <div class="top-bar">
+        <div>
+          <h1>Admin Dashboard</h1>
+          <small
+            >Manage Students • Teachers • Scores • Comments • Behavior
+            Grades</small
+          >
+        </div>
+        <div>
+          <button
+            class="sign-out-btn"
+            onclick="signOut()"
+            aria-label="Sign Out"
+          >
+            Sign Out
+          </button>
+        </div>
+      </div>
+      <div class="container">
+        <div class="card">
+          <h2 id="teacherRegisterTitle">Register New Teacher</h2>
+          <label for="teacherFirstName">First Name:</label>
+          <input
+            type="text"
+            id="teacherFirstName"
+            placeholder="First Name"
+            required
+            aria-required="true"
+          />
+          <label for="teacherMiddleName">Middle Name:</label>
+          <input
+            type="text"
+            id="teacherMiddleName"
+            placeholder="Middle Name"
+            required
+            aria-required="true"
+          />
+          <label for="teacherLastName">Last Name:</label>
+          <input
+            type="text"
+            id="teacherLastName"
+            placeholder="Last Name"
+            required
+            aria-required="true"
+          />
+          <label for="teacherGender">Gender:</label>
+          <select id="teacherGender" required aria-required="true">
+            <option value="">Select Gender</option>
+            <option>Male</option>
+            <option>Female</option>
+            <option>Other</option>
+          </select>
+          <label for="teacherSubjectSpecialty">Subject Specialty:</label>
+          <select
+            id="teacherSubjectSpecialty"
+            required
+            aria-required="true"
+            onchange="updateTeacherSections()"
+          ></select>
+          <label>Grade and Section Assignments:</label>
+          <div id="gradeSectionPairs">
+            <div class="grade-section-pair">
+              <label>Grade(s):</label>
+              <div class="checkbox-group">
+                <label
+                  ><input
+                    type="checkbox"
+                    name="teacherGrade0"
+                    value="9"
+                    onchange="updateTeacherSections()"
+                  />
+                  Grade 9</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="teacherGrade0"
+                    value="10"
+                    onchange="updateTeacherSections()"
+                  />
+                  Grade 10</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="teacherGrade0"
+                    value="11"
+                    onchange="updateTeacherSections()"
+                  />
+                  Grade 11</label
+                >
+                <label
+                  ><input
+                    type="checkbox"
+                    name="teacherGrade0"
+                    value="12"
+                    onchange="updateTeacherSections()"
+                  />
+                  Grade 12</label
+                >
+              </div>
+              <label id="streamLabel0" class="hidden"
+                >Stream for Grade 11/12:</label
+              >
+              <select
+                id="stream0"
+                class="hidden"
+                onchange="updateTeacherSections()"
+              >
+                <option value="">Select Stream</option>
+                <option value="Natural Science">Natural Science</option>
+                <option value="Social Science">Social Science</option>
+              </select>
+              <label>Section(s):</label>
+              <div class="checkbox-group" id="teacherSection0"></div>
+              <button
+                type="button"
+                class="secondary"
+                onclick="addGradeSectionPair()"
+                style="margin-top: 5px"
+              >
+                Add Another Grade/Section
+              </button>
+            </div>
+          </div>
+          <button
+            id="teacherRegisterBtn"
+            class="primary"
+            style="margin-top: 10px"
+            onclick="registerTeacher()"
+          >
+            Register Teacher
+          </button>
+          <div id="teacherRegisterMsg" class="success-message"></div>
+        </div>
+        <div class="card">
+          <h2>All Students</h2>
+          <div class="search-bar">
+            <input
+              type="text"
+              id="studentSearch"
+              placeholder="Search by ID or Name"
+              oninput="renderStudentsTable(1)"
+            />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="selectAllStudents"
+                    onclick="toggleSelectAll('studentsTableBody', 'selectAllStudents')"
+                  />
+                </th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Grade</th>
+                <th>Section</th>
+                <th>Stream</th>
+                <th>Gender</th>
+                <th>Phone</th>
+                <th>Emergency Contact</th>
+                <th>Username</th>
+                <th>Behavior</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="studentsTableBody"></tbody>
+          </table>
+          <div class="pagination" id="studentsPagination"></div>
+          <button
+            onclick="showPage('registerPage'); resetStudentForm();"
+            class="primary"
+            style="margin-top: 15px"
+          >
+            Add New Student
+          </button>
+          <button
+            onclick="deleteSelectedStudents()"
+            class="secondary"
+            style="margin-top: 15px"
+          >
+            Delete Selected
+          </button>
+          <button
+            onclick="exportStudents()"
+            class="secondary"
+            style="margin-top: 15px"
+          >
+            Export Students as CSV
+          </button>
+        </div>
+        <div class="card">
+          <h2>All Teachers</h2>
+          <div class="search-bar">
+            <input
+              type="text"
+              id="teacherSearch"
+              placeholder="Search by ID or Name"
+              oninput="renderTeachersTable(1)"
+            />
+          </div>
+          <table>
+            <thead>
+              <tr>
+                <th>
+                  <input
+                    type="checkbox"
+                    id="selectAllTeachers"
+                    onclick="toggleSelectAll('teachersTableBody', 'selectAllTeachers')"
+                  />
+                </th>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Gender</th>
+                <th>Subject</th>
+                <th>Grade-Section-Stream Pairs</th>
+                <th>Username</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="teachersTableBody"></tbody>
+          </table>
+          <div class="pagination" id="teachersPagination"></div>
+          <button
+            onclick="showPage('adminPage'); resetTeacherForm();"
+            class="primary"
+            style="margin-top: 15px"
+          >
+            Add New Teacher
+          </button>
+          <button
+            onclick="deleteSelectedTeachers()"
+            class="secondary"
+            style="margin-top: 15px"
+          >
+            Delete Selected
+          </button>
+          <button
+            onclick="exportTeachers()"
+            class="secondary"
+            style="margin-top: 15px"
+          >
+            Export Teachers as CSV
+          </button>
+        </div>
+        <div class="card">
+          <h2>Reset Password</h2>
+          <label for="resetUserType">User Type:</label>
+          <select id="resetUserType" onchange="populateResetUserSelect()">
+            <option value="">Select User Type</option>
+            <option value="student">Student</option>
+            <option value="teacher">Teacher</option>
+          </select>
+          <label for="resetUserId">Select User:</label>
+          <select id="resetUserId"></select>
+          <label for="newResetPassword">New Password:</label>
+          <input
+            type="password"
+            id="newResetPassword"
+            required
+            aria-required="true"
+          />
+          <label for="confirmResetPassword">Confirm New Password:</label>
+          <input
+            type="password"
+            id="confirmResetPassword"
+            required
+            aria-required="true"
+          />
+          <button
+            onclick="resetPassword()"
+            class="primary"
+            style="margin-top: 10px"
+          >
+            Reset Password
+          </button>
+          <div id="resetPasswordMsg" class="success-message"></div>
+        </div>
+        <div class="card">
+          <h2>All Comments</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Student</th>
+                <th>Teacher</th>
+                <th>Comment</th>
+                <th>Date</th>
+                <th>Response</th>
+                <th>Response Date</th>
+                <th>Responded By</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="commentsTableBody"></tbody>
+          </table>
+          <div class="pagination" id="commentsPagination"></div>
+        </div>
+        <div class="card">
+          <h2>Student Information</h2>
+          <label for="adminStudentId">Enter Student ID:</label>
+          <input
+            id="adminStudentId"
+            class="small-input"
+            placeholder="Student ID"
+            aria-label="Enter Student ID"
+          />
+          <button
+            onclick="viewStudentInfo()"
+            class="primary"
+            style="margin-top: 10px"
+          >
+            View Info
+          </button>
+          <div id="studentInfoTable" style="margin-top: 14px"></div>
+        </div>
+        <div class="card">
+          <h2>Teacher Information</h2>
+          <label for="adminTeacherId">Enter Teacher ID:</label>
+          <input
+            id="adminTeacherId"
+            class="small-input"
+            placeholder="Teacher ID"
+            aria-label="Enter Teacher ID"
+          />
+          <button
+            onclick="viewTeacherInfo()"
+            class="primary"
+            style="margin-top: 10px"
+          >
+            View Info
+          </button>
+          <div id="teacherInfoTable" style="margin-top: 14px"></div>
+        </div>
+        <div class="card">
+          <h2>System Settings</h2>
+          <h3>Manage Sections</h3>
+          <div class="inline">
+            <input
+              id="newSection"
+              placeholder="Enter new section (e.g., I)"
+              aria-label="New Section"
+            />
+            <button
+              class="primary"
+              onclick="addSection()"
+              style="margin-top: 6px"
+            >
+              Add Section
+            </button>
+          </div>
+          <table style="margin-top: 10px">
+            <thead>
+              <tr>
+                <th>Section</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sectionsTableBody"></tbody>
+          </table>
+          <h3>Manage Subjects</h3>
+          <label for="subjectGrade">Grade:</label>
+          <select id="subjectGrade" onchange="updateSubjectTable()">
+            <option value="">Select Grade</option>
+            <option value="9">Grade 9</option>
+            <option value="10">Grade 10</option>
+            <option value="11">Grade 11</option>
+            <option value="12">Grade 12</option>
+          </select>
+          <label id="subjectStreamLabel" class="hidden" for="subjectStream"
+            >Stream:</label
+          >
+          <select
+            id="subjectStream"
+            class="hidden"
+            onchange="updateSubjectTable()"
+          >
+            <option value="">Select Stream</option>
+            <option value="Natural Science">Natural Science</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+          <div class="inline">
+            <input
+              id="newSubject"
+              placeholder="Enter new subject"
+              aria-label="New Subject"
+            />
+            <button
+              class="primary"
+              onclick="addSubject()"
+              style="margin-top: 6px"
+            >
+              Add Subject
+            </button>
+          </div>
+          <table style="margin-top: 10px">
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="subjectsTableBody"></tbody>
+          </table>
+          <div id="settingsMsg" class="success-message"></div>
+        </div>
+        <div class="card">
+          <h2>System Permissions</h2>
+          <h3>Grant/Revoke System Access</h3>
+          <div class="checkbox-group">
+            <label>
+              <input type="checkbox" id="permStudentRegistration" onchange="updatePermissions()">
+              Allow Student Registration
+            </label>
+            <label>
+              <input type="checkbox" id="permTeacherRegistration" onchange="updatePermissions()">
+              Allow Teacher Registration
+            </label>
+            <label>
+              <input type="checkbox" id="permScoreSubmission" onchange="updatePermissions()">
+              Allow Score Submission
+            </label>
+            <label>
+              <input type="checkbox" id="permBehaviorGrading" onchange="updatePermissions()">
+              Allow Behavior Grading
+            </label>
+            <label>
+              <input type="checkbox" id="permCommentSystem" onchange="updatePermissions()">
+              Allow Comment System
+            </label>
+            <label>
+              <input type="checkbox" id="permReportGeneration" onchange="updatePermissions()">
+              Allow Report Generation
+            </label>
+            <label>
+              <input type="checkbox" id="permUserManagement" onchange="updatePermissions()">
+              Allow User Management
+            </label>
+            <label>
+              <input type="checkbox" id="permSystemSettings" onchange="updatePermissions()">
+              Allow System Settings
+            </label>
+            <label>
+              <input type="checkbox" id="permDataExport" onchange="updatePermissions()">
+              Allow Data Export
+            </label>
+            <label>
+              <input type="checkbox" id="permPasswordReset" onchange="updatePermissions()">
+              Allow Password Reset
+            </label>
+          </div>
+          <div class="inline" style="margin-top: 15px;">
+            <button class="primary" onclick="savePermissions()">Save Permissions</button>
+            <button class="secondary" onclick="resetPermissions()">Reset to Default</button>
+          </div>
+          <div id="permissionsMsg" class="success-message"></div>
+        </div>
+      </div>
+    </div>
+    <!-- Footer -->
+    <footer>
+      <p>&copy; 2025 High School Registration and Result View System</p>
+      <p>
+        Contact:
+        <a href="mailto:support@schoolscoresystem.com"
+          >support@schoolscoresystem.com</a
+        >
+        | <a href="#about">About</a>
+      </p>
+    </footer>
+    <script>
+      // Configuration
+      const config = {
+        gradeSubjects: JSON.parse(localStorage.getItem("gradeSubjects")) || {
+          9: [
+            "Mathematics",
+            "English",
+            "Physics",
+            "Chemistry",
+            "Biology",
+            "History",
+            "Geography",
+            "Computer",
+            "Civics",
+          ],
+          10: [
+            "Mathematics",
+            "English",
+            "Chemistry",
+            "Biology",
+            "Geography",
+            "History",
+            "Economics",
+            "Computer",
+            "PhysicalEducation",
+          ],
+          11: {
+            "Natural Science": [
+              "Mathematics",
+              "Physics",
+              "Chemistry",
+              "Biology",
+              "English",
+              "Computer",
+            ],
+            "Social Science": [
+              "History",
+              "Geography",
+              "Economics",
+              "English",
+              "Civics",
+              "Computer",
+            ],
+          },
+          12: {
+            "Natural Science": [
+              "Mathematics",
+              "Physics",
+              "Chemistry",
+              "Biology",
+              "English",
+              "Computer",
+            ],
+            "Social Science": [
+              "History",
+              "Geography",
+              "Business",
+              "English",
+              "Civics",
+              "Computer",
+            ],
+          },
+        },
+        defaultPasswords: {
+          admin: "admin123",
+          student: "student123",
+          teacher: "teach123",
+        },
+        sections: JSON.parse(localStorage.getItem("sections")) || [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+        ],
+        permissions: JSON.parse(localStorage.getItem("permissions")) || {
+          studentRegistration: true,
+          teacherRegistration: true,
+          scoreSubmission: true,
+          behaviorGrading: true,
+          commentSystem: true,
+          reportGeneration: true,
+          userManagement: true,
+          systemSettings: true,
+          dataExport: true,
+          passwordReset: true
+        },
+        pageSize: 10,
+      };
+      // Data Storage
+      const state = {
+        users: {
+          admin: [
+            {
+              username: "admin",
+              password: config.defaultPasswords.admin,
+              name: "System Admin",
+            },
+          ],
+        },
+        students: JSON.parse(localStorage.getItem("students")) || [],
+        teachers: JSON.parse(localStorage.getItem("teachers")) || [],
+        scores: JSON.parse(localStorage.getItem("scores")) || [],
+        comments: JSON.parse(localStorage.getItem("comments")) || [],
+        currentUser: JSON.parse(sessionStorage.getItem("currentUser")),
+        isEditingTeacher: false,
+        teacherToEdit: null,
+        gradeSectionPairs: [],
+        isEditingStudent: false,
+        studentToEdit: null,
+      };
+      // Utility Functions
+      function findCardByTitle(title) {
+        const cards = document.querySelectorAll("#adminPage .card");
+        for (const card of cards) {
+          const h2 = card.querySelector("h2");
+          if (h2 && h2.textContent.trim() === title) {
+            return card;
+          }
+        }
+        return null;
+      }
+      function saveData() {
+        localStorage.setItem("students", JSON.stringify(state.students));
+        localStorage.setItem("teachers", JSON.stringify(state.teachers));
+        localStorage.setItem("scores", JSON.stringify(state.scores));
+        localStorage.setItem("comments", JSON.stringify(state.comments));
+        localStorage.setItem(
+          "gradeSubjects",
+          JSON.stringify(config.gradeSubjects)
+        );
+        localStorage.setItem("sections", JSON.stringify(config.sections));
+        localStorage.setItem("permissions", JSON.stringify(config.permissions));
+      }
+      function showError(elementId, message) {
+        const el = document.getElementById(elementId);
+        el.className = "error-message";
+        el.style.display = "block";
+        el.textContent = message;
+        el.setAttribute("role", "alert");
+        setTimeout(() => {
+          el.style.display = "none";
+          el.textContent = "";
+        }, 7000);
+      }
+      function clearMessage(elementId) {
+        const el = document.getElementById(elementId);
+        el.style.display = "none";
+        el.textContent = "";
+      }
+      function showSuccess(elementId, message) {
+        const el = document.getElementById(elementId);
+        el.className = "success-message";
+        el.style.display = "block";
+        el.textContent = message;
+        el.setAttribute("role", "alert");
+        setTimeout(() => {
+          el.style.display = "none";
+          el.textContent = "";
+        }, 7000);
+      }
+      function showPage(pageId) {
+        document
+          .querySelectorAll('[id$="Page"]')
+          .forEach((page) => page.classList.add("hidden"));
+        const targetPage = document.getElementById(pageId);
+        targetPage.classList.remove("hidden");
+        renderHeader();
+        if (pageId === "loginPage") {
+          document.getElementById("username").focus();
+        }
+        if (pageId === "adminPage") {
+          updateTeacherSections();
+          renderStudentsTable(1);
+          renderTeachersTable(1);
+          renderCommentsTable(1);
+          renderSectionsTable();
+          updateSubjectTable();
+          updatePermissionUI();
+          applyPermissions();
+        }
+        if (pageId === "studentPage") {
+          populateCommentTeacherSelect();
+          renderStudentComments();
+        }
+        if (pageId === "registerPage") {
+          populateSectionSelect();
+        }
+      }
+      function nextId(array, start) {
+        const ids = array.map((item) => item.id);
+        return ids.length ? Math.max(...ids) + 1 : start;
+      }
+      function findById(array, id) {
+        return array.find((item) => Number(item.id) === Number(id));
+      }
+      function ordinal(n) {
+        const s = ["th", "st", "nd", "rd"],
+          v = n % 100;
+        return n + (s[(v - 20) % 10] || s[v] || s[0]);
+      }
+      function generateUsername(firstName, lastName, role, attempts = 0) {
+        if (attempts >= 20) {
+          throw new Error("Unable to generate unique username");
+        }
+        const cleanFirst = firstName.toLowerCase().replace(/[^a-z]/g, "");
+        const cleanLast = lastName
+          .toLowerCase()
+          .replace(/[^a-z]/g, "")
+          .slice(0, 3);
+        const randomNum = Math.floor(10000 + Math.random() * 90000);
+        const username = `${cleanFirst}.${cleanLast}${randomNum}`;
+        const existing =
+          role === "student"
+            ? state.students.some((s) => s.username === username)
+            : state.teachers.some((t) => t.username === username);
+        return existing
+          ? generateUsername(firstName, lastName, role, attempts + 1)
+          : username;
+      }
+      function validatePhone(phone) {
+        return /^\+?\d{10,15}$/.test(phone);
+      }
+      function validatePassword(password) {
+        return /^(?=.*[A-Za-z])(?=.*\d)[A-Za-z\d]{8,}$/.test(password);
+      }
+      function validateName(name) {
+        return /^[a-zA-Z\s]+$/.test(name);
+      }
+      function validateSection(section) {
+        return /^[A-Z]$/.test(section);
+      }
+      function validateSubject(subject) {
+        return /^[a-zA-Z\s]+$/.test(subject);
+      }
+      function toggleStreamSelection() {
+        const grade = document.getElementById("grade").value;
+        const streamLabel = document.getElementById("streamLabel");
+        const streamSelect = document.getElementById("stream");
+        if (grade === "11" || grade === "12") {
+          streamLabel.classList.remove("hidden");
+          streamSelect.classList.remove("hidden");
+          streamSelect.setAttribute("required", "true");
+        } else {
+          streamLabel.classList.add("hidden");
+          streamSelect.classList.add("hidden");
+          streamSelect.removeAttribute("required");
+          streamSelect.value = "";
+        }
+      }
+      function updateTeacherSections() {
+        const pairsContainer = document.getElementById("gradeSectionPairs");
+        const pairs = pairsContainer.querySelectorAll(".grade-section-pair");
+        const subject = document.getElementById("teacherSubjectSpecialty").value;
+        state.gradeSectionPairs = [];
+        pairs.forEach((pair, index) => {
+          const sectionContainer = pair.querySelector(`#teacherSection${index}`);
+          if (!sectionContainer) return;
+
+          const currentlyCheckedSections = Array.from(
+            sectionContainer.querySelectorAll(`input[name="teacherSection${index}"]:checked`)
+          ).map(input => input.value);
+          
+          sectionContainer.innerHTML = config.sections
+            .map(section => {
+                const isChecked = currentlyCheckedSections.includes(section) ? 'checked' : '';
+                return `<label><input type="checkbox" name="teacherSection${index}" value="${section}" ${isChecked} onchange="updateTeacherSections()"> Section ${section}</label>`;
+            })
+            .join("");
+
+          const grades = Array.from(
+            pair.querySelectorAll(`input[name="teacherGrade${index}"]:checked`)
+          ).map((input) => Number(input.value));
+          const sections = Array.from(
+            pair.querySelectorAll(`input[name="teacherSection${index}"]:checked`)
+          ).map((input) => input.value);
+          const streamSelect = pair.querySelector(`#stream${index}`);
+          const stream = streamSelect ? streamSelect.value : "";
+          if (grades.length === 0 || sections.length === 0) {
+            return;
+          }
+          grades.forEach((grade) => {
+            const applicableStream = grade >= 11 && stream ? stream : null;
+            sections.forEach((section) => {
+              if (!state.gradeSectionPairs.some(
+                (p) => p.grade === grade && p.section === section && p.stream === applicableStream
+              )) {
+                state.gradeSectionPairs.push({
+                  grade,
+                  section,
+                  subject,
+                  stream: applicableStream,
+                });
+              }
+            });
+          });
+          const streamLabel = pair.querySelector(`#streamLabel${index}`);
+          const streamSelectEl = pair.querySelector(`#stream${index}`);
+          if (grades.includes(11) || grades.includes(12)) {
+            streamLabel.classList.remove("hidden");
+            streamSelectEl.classList.remove("hidden");
+            if (!streamSelectEl.value) {
+              streamSelectEl.setAttribute("required", "true");
+            }
+          } else {
+            streamLabel.classList.add("hidden");
+            streamSelectEl.classList.add("hidden");
+            streamSelectEl.removeAttribute("required");
+            streamSelectEl.value = "";
+          }
+        });
+        if (state.gradeSectionPairs.length === 0 && pairs.length > 0) {
+          showError(
+            "teacherRegisterMsg",
+            "Please select at least one valid grade and section."
+          );
+        } else {
+          clearMessage("teacherRegisterMsg");
+        }
+      }
+      function addGradeSectionPair() {
+        const pairsContainer = document.getElementById("gradeSectionPairs");
+        const index = pairsContainer.querySelectorAll(".grade-section-pair").length;
+        const pairDiv = document.createElement("div");
+        pairDiv.className = "grade-section-pair";
+        pairDiv.innerHTML = `
+          <label>Grade(s):</label>
+          <div class="checkbox-group">
+            <label><input type="checkbox" name="teacherGrade${index}" value="9" onchange="updateTeacherSections()"> Grade 9</label>
+            <label><input type="checkbox" name="teacherGrade${index}" value="10" onchange="updateTeacherSections()"> Grade 10</label>
+            <label><input type="checkbox" name="teacherGrade${index}" value="11" onchange="updateTeacherSections()"> Grade 11</label>
+            <label><input type="checkbox" name="teacherGrade${index}" value="12" onchange="updateTeacherSections()"> Grade 12</label>
+          </div>
+          <label id="streamLabel${index}" class="hidden">Stream for Grade 11/12:</label>
+          <select id="stream${index}" class="hidden" onchange="updateTeacherSections()">
+            <option value="">Select Stream</option>
+            <option value="Natural Science">Natural Science</option>
+            <option value="Social Science">Social Science</option>
+          </select>
+          <label>Section(s):</label>
+          <div class="checkbox-group" id="teacherSection${index}">
+            ${config.sections
+              .map(
+                (section) =>
+                  `<label><input type="checkbox" name="teacherSection${index}" value="${section}" onchange="updateTeacherSections()"> Section ${section}</label>`
+              )
+              .join("")}
+          </div>
+          <button type="button" class="secondary" style="margin-top: 5px" onclick="removeGradeSectionPair(this)">Remove</button>
+        `;
+        pairsContainer.appendChild(pairDiv);
+        updateTeacherSections();
+      }
+      function removeGradeSectionPair(button) {
+        button.parentElement.remove();
+        updateTeacherSections();
+      }
+      function populateSectionSelect() {
+        const sectionSelect = document.getElementById("section");
+        sectionSelect.innerHTML = '<option value="">Select Section</option>';
+        config.sections.forEach((section) => {
+          sectionSelect.innerHTML += `<option value="${section}">Section ${section}</option>`;
+        });
+      }
+      function populateSubjectSelect() {
+        const subjectSelect = document.getElementById("teacherSubjectSpecialty");
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        const allSubjects = [
+          ...new Set([
+            ...config.gradeSubjects[9],
+            ...config.gradeSubjects[10],
+            ...config.gradeSubjects[11]["Natural Science"],
+            ...config.gradeSubjects[11]["Social Science"],
+            ...config.gradeSubjects[12]["Natural Science"],
+            ...config.gradeSubjects[12]["Social Science"],
+          ]),
+        ].sort();
+        allSubjects.forEach((subject) => {
+          subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+        });
+      }
+      // System Settings Functions
+      function addSection() {
+        const newSection = document.getElementById("newSection").value.trim().toUpperCase();
+        if (!newSection) {
+          showError("settingsMsg", "Please enter a section");
+          return;
+        }
+        if (!validateSection(newSection)) {
+          showError("settingsMsg", "Section must be a single uppercase letter");
+          return;
+        }
+        if (config.sections.includes(newSection)) {
+          showError("settingsMsg", "Section already exists");
+          return;
+        }
+        if (!confirm(`Are you sure you want to add section ${newSection}?`)) return;
+        config.sections.push(newSection);
+        config.sections.sort();
+        saveData();
+        renderSectionsTable();
+        populateSectionSelect();
+        updateTeacherSections();
+        showSuccess("settingsMsg", `Section ${newSection} added successfully!`);
+        document.getElementById("newSection").value = "";
+      }
+      function removeSection(section) {
+        if (
+          state.students.some((s) => s.section === section) ||
+          state.teachers.some((t) =>
+            t.gradeSectionPairs.some((p) => p.section === section)
+          )
+        ) {
+          showError(
+            "settingsMsg",
+            "Cannot remove section in use by students or teachers"
+          );
+          return;
+        }
+        if (!confirm(`Are you sure you want to remove section ${section}?`)) return;
+        config.sections = config.sections.filter((s) => s !== section);
+        saveData();
+        renderSectionsTable();
+        populateSectionSelect();
+        updateTeacherSections();
+        showSuccess("settingsMsg", `Section ${section} removed successfully!`);
+      }
+      function renderSectionsTable() {
+        const tbody = document.getElementById("sectionsTableBody");
+        tbody.innerHTML = "";
+        config.sections.forEach((section) => {
+          tbody.innerHTML += `
+            <tr>
+              <td>${section}</td>
+              <td>
+                <button class="primary" onclick="removeSection('${section}')">Remove</button>
+              </td>
+            </tr>
+          `;
+        });
+      }
+      function addSubject() {
+        const grade = document.getElementById("subjectGrade").value;
+        const stream = document.getElementById("subjectStream").value;
+        const newSubject = document.getElementById("newSubject").value.trim();
+        if (!grade || !newSubject || (grade >= 11 && !stream)) {
+          showError(
+            "settingsMsg",
+            "Please select a grade, stream (if applicable), and enter a subject"
+          );
+          return;
+        }
+        if (!validateSubject(newSubject)) {
+          showError(
+            "settingsMsg",
+            "Subject can only contain letters and spaces"
+          );
+          return;
+        }
+        let subjects;
+        if (grade >= 11) {
+          subjects = config.gradeSubjects[grade][stream] || [];
+          if (subjects.includes(newSubject)) {
+            showError(
+              "settingsMsg",
+              "Subject already exists for this grade and stream"
+            );
+            return;
+          }
+        } else {
+          subjects = config.gradeSubjects[grade] || [];
+          if (subjects.includes(newSubject)) {
+            showError("settingsMsg", "Subject already exists for this grade");
+            return;
+          }
+        }
+        if (
+          !confirm(
+            `Are you sure you want to add subject ${newSubject} to Grade ${grade}${
+              stream ? " (" + stream + ")" : ""
+            }?`
+          )
+        )
+          return;
+        if (grade >= 11) {
+          if (!config.gradeSubjects[grade][stream]) {
+            config.gradeSubjects[grade][stream] = [];
+          }
+          config.gradeSubjects[grade][stream].push(newSubject);
+          config.gradeSubjects[grade][stream].sort();
+        } else {
+          config.gradeSubjects[grade].push(newSubject);
+          config.gradeSubjects[grade].sort();
+        }
+        saveData();
+        updateSubjectTable();
+        populateSubjectSelect();
+        showSuccess("settingsMsg", `Subject ${newSubject} added successfully!`);
+        document.getElementById("newSubject").value = "";
+      }
+      function removeSubject(subject) {
+        const grade = document.getElementById("subjectGrade").value;
+        const stream = document.getElementById("subjectStream").value;
+        if (
+          state.scores.some(
+            (s) =>
+              s.grade === Number(grade) &&
+              s.subject === subject &&
+              (!stream || s.stream === stream)
+          ) ||
+          state.teachers.some(
+            (t) =>
+              t.subjectSpecialty === subject &&
+              t.gradeSectionPairs.some(
+                (p) =>
+                  p.grade === Number(grade) && (!stream || p.stream === stream)
+              )
+          )
+        ) {
+          showError(
+            "settingsMsg",
+            "Cannot remove subject in use by scores or teachers"
+          );
+          return;
+        }
+        if (
+          !confirm(
+            `Are you sure you want to remove subject ${subject} from Grade ${grade}${
+              stream ? " (" + stream + ")" : ""
+            }?`
+          )
+        )
+          return;
+        if (grade >= 11) {
+          config.gradeSubjects[grade][stream] = config.gradeSubjects[grade][
+            stream
+          ].filter((s) => s !== subject);
+        } else {
+          config.gradeSubjects[grade] = config.gradeSubjects[grade].filter(
+            (s) => s !== subject
+          );
+        }
+        saveData();
+        updateSubjectTable();
+        populateSubjectSelect();
+        showSuccess("settingsMsg", `Subject ${subject} removed successfully!`);
+      }
+      function updateSubjectTable() {
+        const grade = document.getElementById("subjectGrade").value;
+        const stream = document.getElementById("subjectStream").value;
+        const tbody = document.getElementById("subjectsTableBody");
+        const streamLabel = document.getElementById("subjectStreamLabel");
+        const streamSelect = document.getElementById("subjectStream");
+        tbody.innerHTML = "";
+        if (!grade) return;
+        if (grade >= 11) {
+          streamLabel.classList.remove("hidden");
+          streamSelect.classList.remove("hidden");
+          if (stream) {
+            const subjects = config.gradeSubjects[grade][stream] || [];
+            subjects.forEach((subject) => {
+              tbody.innerHTML += `
+                <tr>
+                  <td>${subject}</td>
+                  <td>
+                    <button class="primary" onclick="removeSubject('${subject}')">Remove</button>
+                  </td>
+                </tr>
+              `;
+            });
+          }
+        } else {
+          streamLabel.classList.add("hidden");
+          streamSelect.classList.add("hidden");
+          streamSelect.value = "";
+          const subjects = config.gradeSubjects[grade] || [];
+          subjects.forEach((subject) => {
+            tbody.innerHTML += `
+              <tr>
+                <td>${subject}</td>
+                <td>
+                  <button class="primary" onclick="removeSubject('${subject}')">Remove</button>
+                </td>
+              </tr>
+            `;
+          });
+        }
+      }
+      // Permissions System Functions
+      function updatePermissions() {
+        // This function updates the UI when checkboxes are toggled
+        // Actual saving happens when "Save Permissions" is clicked
+      }
+      function savePermissions() {
+        config.permissions = {
+          studentRegistration: document.getElementById('permStudentRegistration').checked,
+          teacherRegistration: document.getElementById('permTeacherRegistration').checked,
+          scoreSubmission: document.getElementById('permScoreSubmission').checked,
+          behaviorGrading: document.getElementById('permBehaviorGrading').checked,
+          commentSystem: document.getElementById('permCommentSystem').checked,
+          reportGeneration: document.getElementById('permReportGeneration').checked,
+          userManagement: document.getElementById('permUserManagement').checked,
+          systemSettings: document.getElementById('permSystemSettings').checked,
+          dataExport: document.getElementById('permDataExport').checked,
+          passwordReset: document.getElementById('permPasswordReset').checked
+        };
+        
+        localStorage.setItem("permissions", JSON.stringify(config.permissions));
+        showSuccess("permissionsMsg", "Permissions updated successfully!");
+        applyPermissions();
+      }
+      function resetPermissions() {
+        if (!confirm("Are you sure you want to reset all permissions to default?")) return;
+        
+        // Reset to default permissions
+        config.permissions = {
+          studentRegistration: true,
+          teacherRegistration: true,
+          scoreSubmission: true,
+          behaviorGrading: true,
+          commentSystem: true,
+          reportGeneration: true,
+          userManagement: true,
+          systemSettings: true,
+          dataExport: true,
+          passwordReset: true
+        };
+        
+        localStorage.setItem("permissions", JSON.stringify(config.permissions));
+        updatePermissionUI();
+        showSuccess("permissionsMsg", "Permissions reset to default!");
+        applyPermissions();
+      }
+      function updatePermissionUI() {
+        document.getElementById('permStudentRegistration').checked = config.permissions.studentRegistration;
+        document.getElementById('permTeacherRegistration').checked = config.permissions.teacherRegistration;
+        document.getElementById('permScoreSubmission').checked = config.permissions.scoreSubmission;
+        document.getElementById('permBehaviorGrading').checked = config.permissions.behaviorGrading;
+        document.getElementById('permCommentSystem').checked = config.permissions.commentSystem;
+        document.getElementById('permReportGeneration').checked = config.permissions.reportGeneration;
+        document.getElementById('permUserManagement').checked = config.permissions.userManagement;
+        document.getElementById('permSystemSettings').checked = config.permissions.systemSettings;
+        document.getElementById('permDataExport').checked = config.permissions.dataExport;
+        document.getElementById('permPasswordReset').checked = config.permissions.passwordReset;
+      }
+      function applyPermissions() {
+        // Student Registration
+        const studentRegLink = document.querySelector('a[aria-label="Register Student"]');
+        if (studentRegLink) {
+          studentRegLink.style.display = config.permissions.studentRegistration ? '' : 'none';
+        }
+        
+        // Teacher Registration
+        const teacherRegLink = document.querySelector('a[aria-label="Register Teacher"]');
+        const teacherRegCard = findCardByTitle("Register New Teacher");
+        const addTeacherBtn = document.querySelector('button[onclick*="resetTeacherForm"]');
+        if (teacherRegLink) {
+          teacherRegLink.style.display = config.permissions.teacherRegistration ? '' : 'none';
+        }
+        if (teacherRegCard) {
+          teacherRegCard.style.display = config.permissions.teacherRegistration ? '' : 'none';
+        }
+        if (addTeacherBtn) {
+          addTeacherBtn.style.display = config.permissions.teacherRegistration ? '' : 'none';
+        }
+        
+        // Score Submission
+        const submitScoreBtn = document.getElementById('submitScoreBtn');
+        const scoreLink = document.querySelector('a[aria-label="Enter Scores"]');
+        if(submitScoreBtn) submitScoreBtn.disabled = !config.permissions.scoreSubmission;
+        if (scoreLink) scoreLink.style.display = config.permissions.scoreSubmission ? '' : 'none';
+        
+        // Behavior Grading
+        const submitBehaviorBtn = document.getElementById('submitBehaviorBtn');
+        const behaviorLink = document.querySelector('a[aria-label="Assign Behavior Grades"]');
+        if(submitBehaviorBtn) submitBehaviorBtn.disabled = !config.permissions.behaviorGrading;
+        if (behaviorLink) behaviorLink.style.display = config.permissions.behaviorGrading ? '' : 'none';
+        
+        // Comment System
+        const sendCommentBtn = document.getElementById('sendCommentBtn');
+        const commentLink = document.querySelector('a[aria-label="View Comments"]');
+        if (sendCommentBtn) sendCommentBtn.disabled = !config.permissions.commentSystem;
+        if (commentLink) commentLink.style.display = config.permissions.commentSystem ? '' : 'none';
+        
+        // Report Generation
+        const exportScoresBtn = document.getElementById('exportScoresBtn');
+        if (exportScoresBtn) exportScoresBtn.disabled = !config.permissions.reportGeneration;
+
+        // User Management (hides add/delete buttons in admin tables)
+        const addStudentBtn = document.querySelector('button[onclick*="resetStudentForm"]');
+        const deleteStudentsBtn = document.querySelector('button[onclick="deleteSelectedStudents()"]');
+        const deleteTeachersBtn = document.querySelector('button[onclick="deleteSelectedTeachers()"]');
+        if (addStudentBtn) addStudentBtn.style.display = config.permissions.userManagement ? '' : 'none';
+        if (deleteStudentsBtn) deleteStudentsBtn.style.display = config.permissions.userManagement ? '' : 'none';
+        if (deleteTeachersBtn) deleteTeachersBtn.style.display = config.permissions.userManagement ? '' : 'none';
+
+        // System Settings Card
+        const systemSettingsCard = findCardByTitle("System Settings");
+        if (systemSettingsCard) {
+          systemSettingsCard.style.display = config.permissions.systemSettings ? '' : 'none';
+        }
+        
+        // Data Export
+        const exportStudentsBtn = document.querySelector('button[onclick="exportStudents()"]');
+        const exportTeachersBtn = document.querySelector('button[onclick="exportTeachers()"]');
+        if (exportStudentsBtn) exportStudentsBtn.style.display = config.permissions.dataExport ? '' : 'none';
+        if (exportTeachersBtn) exportTeachersBtn.style.display = config.permissions.dataExport ? '' : 'none';
+
+        // Reset Password Card
+        const resetPasswordCard = findCardByTitle("Reset Password");
+        if (resetPasswordCard) {
+          resetPasswordCard.style.display = config.permissions.passwordReset ? '' : 'none';
+        }
+      }
+      // Header Rendering
+      function renderHeader() {
+        const nav = document.getElementById("headerNav");
+        const greeting = document.getElementById("userGreeting");
+        nav.innerHTML = "";
+        greeting.textContent = state.currentUser
+          ? `Welcome, ${state.currentUser.name}`
+          : "Guest";
+        if (!state.currentUser) {
+          nav.innerHTML = `
+            <a href="javascript:showPage('loginPage')" aria-label="Home">Home</a>
+            <a href="#about" aria-label="About">About</a>
+          `;
+        } else if (state.currentUser.role === "student") {
+          nav.innerHTML = `
+            <a href="javascript:showPage('studentPage')" aria-label="Student Dashboard">Home</a>
+            <a href="javascript:document.getElementById('viewScoresBtn').click()" aria-label="View Scores">View Scores</a>
+            <a href="javascript:document.getElementById('viewBehaviorBtn').click()" aria-label="View Behavior Grades">View Behavior</a>
+            <a href="javascript:renderStudentComments()" aria-label="View Comments">Comments</a>
+            <a href="javascript:signOut()" aria-label="Sign Out">Sign Out</a>
+          `;
+        } else if (state.currentUser.role === "teacher") {
+          nav.innerHTML = `
+            <a href="javascript:showPage('teacherPage')" aria-label="Teacher Dashboard">Home</a>
+            <a href="javascript:document.getElementById('submitScoreBtn').click()" aria-label="Enter Scores">Enter Scores</a>
+            <a href="javascript:document.getElementById('submitBehaviorBtn').click()" aria-label="Assign Behavior Grades">Assign Behavior</a>
+            <a href="javascript:renderTeacherComments()" aria-label="View Comments">Comments</a>
+            <a href="javascript:signOut()" aria-label="Sign Out">Sign Out</a>
+          `;
+        } else if (state.currentUser.role === "admin") {
+          nav.innerHTML = `
+            <a href="javascript:showPage('adminPage')" aria-label="Admin Dashboard">Home</a>
+            <a href="javascript:showPage('registerPage'); resetStudentForm();" aria-label="Register Student">Register Student</a>
+            <a href="javascript:showPage('adminPage'); resetTeacherForm();" aria-label="Register Teacher">Register Teacher</a>
+            <a href="javascript:viewStudentInfo()" aria-label="View Student Info">Student Info</a>
+            <a href="javascript:viewTeacherInfo()" aria-label="View Teacher Info">Teacher Info</a>
+            <a href="javascript:signOut()" aria-label="Sign Out">Sign Out</a>
+          `;
+        }
+      }
+      // Login/Logout Functions
+      function setRole(role) {
+        document.getElementById("role").value = role;
+        document.querySelectorAll(".role-btn").forEach((btn) => {
+          btn.classList.remove("active");
+          if (btn.textContent.toLowerCase() === role) {
+            btn.classList.add("active");
+          }
+        });
+      }
+      async function login(event) {
+        event.preventDefault();
+        const loginButton = document.getElementById("loginButton");
+        loginButton.disabled = true;
+        loginButton.textContent = "Logging in...";
+        clearMessage("loginMessage");
+        const role = document.getElementById("role").value;
+        const username = document.getElementById("username").value.trim();
+        const password = document.getElementById("password").value;
+        await new Promise((resolve) => setTimeout(resolve, 500));
+        let user;
+        if (role === "student") {
+          user = state.students.find(
+            (s) => s.username === username && s.password === password
+          );
+        } else if (role === "teacher") {
+          user = state.teachers.find(
+            (t) => t.username === username && t.password === password
+          );
+        } else if (role === "admin") {
+          user = state.users.admin.find(
+            (u) => u.username === username && u.password === password
+          );
+        }
+        if (user) {
+          state.currentUser = {
+            role,
+            id: user.id || null,
+            username: user.username,
+            name:
+              user.name ||
+              `${user.firstName} ${user.middleName} ${user.lastName}`,
+            grade: user.grade || null,
+            section: user.section || null,
+            stream: user.stream || null,
+            subjectSpecialty: user.subjectSpecialty || null,
+            gradeSectionPairs: user.gradeSectionPairs || null,
+          };
+          sessionStorage.setItem(
+            "currentUser",
+            JSON.stringify(state.currentUser)
+          );
+          showSuccess("loginMessage", "Login successful!");
+          setTimeout(() => {
+            if (role === "student") showPage("studentPage");
+            else if (role === "teacher") showPage("teacherPage");
+            else if (role === "admin") showPage("adminPage");
+            initializeDashboard();
+            renderHeader();
+            document.getElementById("loginForm").reset();
+            loginButton.disabled = false;
+            loginButton.textContent = "Login";
+          }, 1000);
+        } else {
+          showError("loginMessage", "Invalid credentials");
+          document.getElementById("loginForm").reset();
+          document.getElementById("username").focus();
+          loginButton.disabled = false;
+          loginButton.textContent = "Login";
+        }
+      }
+      function changePassword(event) {
+        event.preventDefault();
+        const username = document.getElementById("changeUsername").value.trim();
+        const currentPassword = document.getElementById("currentPassword").value;
+        const newPassword = document.getElementById("newPassword").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+        if (newPassword !== confirmPassword) {
+          showError("changePasswordMessage", "New passwords do not match");
+          return;
+        }
+        if (!validatePassword(newPassword)) {
+          showError(
+            "changePasswordMessage",
+            "New password must be at least 8 characters with letters and numbers"
+          );
+          return;
+        }
+        let user;
+        let role;
+        if (
+          (user = state.students.find(
+            (s) => s.username === username && s.password === currentPassword
+          ))
+        ) {
+          role = "student";
+        } else if (
+          (user = state.teachers.find(
+            (t) => t.username === username && t.password === currentPassword
+          ))
+        ) {
+          role = "teacher";
+        } else if (
+          (user = state.users.admin.find(
+            (u) => u.username === username && u.password === currentPassword
+          ))
+        ) {
+          role = "admin";
+        }
+        if (user) {
+          user.password = newPassword;
+          saveData();
+          showSuccess(
+            "changePasswordMessage",
+            "Password changed successfully!"
+          );
+          document.getElementById("changePasswordForm").reset();
+          if (state.currentUser && state.currentUser.username === username) {
+            state.currentUser.password = newPassword;
+            sessionStorage.setItem(
+              "currentUser",
+              JSON.stringify(state.currentUser)
+            );
+          }
+        } else {
+          showError(
+            "changePasswordMessage",
+            "Invalid username or current password"
+          );
+        }
+      }
+      function resetPassword() {
+        const userType = document.getElementById("resetUserType").value;
+        const userId = document.getElementById("resetUserId").value;
+        const newPassword = document.getElementById("newResetPassword").value;
+        const confirmPassword = document.getElementById(
+          "confirmResetPassword"
+        ).value;
+        if (!userType || !userId || !newPassword || !confirmPassword) {
+          showError("resetPasswordMsg", "Please fill all required fields");
+          return;
+        }
+        if (newPassword !== confirmPassword) {
+          showError("resetPasswordMsg", "New passwords do not match");
+          return;
+        }
+        if (!validatePassword(newPassword)) {
+          showError(
+            "resetPasswordMsg",
+            "New password must be at least 8 characters with letters and numbers"
+          );
+          return;
+        }
+        let user;
+        if (userType === "student") {
+          user = findById(state.students, userId);
+        } else if (userType === "teacher") {
+          user = findById(state.teachers, userId);
+        }
+        if (user) {
+          user.password = newPassword;
+          saveData();
+          showSuccess("resetPasswordMsg", "Password reset successfully!");
+          document.getElementById("resetUserType").value = "";
+          document.getElementById("resetUserId").innerHTML =
+            '<option value="">Select User</option>';
+          document.getElementById("newResetPassword").value = "";
+          document.getElementById("confirmResetPassword").value = "";
+        } else {
+          showError("resetPasswordMsg", "User not found");
+        }
+      }
+      function populateResetUserSelect() {
+        const userType = document.getElementById("resetUserType").value;
+        const userSelect = document.getElementById("resetUserId");
+        userSelect.innerHTML = '<option value="">Select User</option>';
+        let users = [];
+        if (userType === "student") {
+          users = state.students.sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        } else if (userType === "teacher") {
+          users = state.teachers.sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        }
+        users.forEach((user) => {
+          userSelect.innerHTML += `<option value="${user.id}">${user.id} — ${user.firstName} ${user.lastName}</option>`;
+        });
+      }
+      function signOut() {
+        sessionStorage.removeItem("currentUser");
+        state.currentUser = null;
+        state.isEditingStudent = false;
+        state.studentToEdit = null;
+        state.isEditingTeacher = false;
+        state.teacherToEdit = null;
+        showPage("loginPage");
+        document.getElementById("loginForm").reset();
+        showSuccess("loginMessage", "Signed out successfully");
+        renderHeader();
+      }
+      // Dashboard Initialization
+      function initializeDashboard() {
+        if (!state.currentUser) {
+          showPage("loginPage");
+          return;
+        }
+        if (state.currentUser.role === "teacher") {
+          const teacher = findById(state.teachers, state.currentUser.id);
+          if (teacher) {
+            document.getElementById("teacherInfo").innerHTML = `
+              <p><strong>Teacher:</strong> ${teacher.firstName} ${teacher.middleName} ${teacher.lastName}</p>
+              <p><strong>Gender:</strong> ${teacher.gender}</p>
+              <p><strong>Specialty:</strong> ${teacher.subjectSpecialty}</p>
+              <p><strong>Grade-Section-Stream Pairs:</strong> ${
+                teacher.gradeSectionPairs && teacher.gradeSectionPairs.length > 0
+                  ? teacher.gradeSectionPairs
+                      .map(
+                        (p) =>
+                          `Grade ${p.grade} - Section ${p.section} (${p.subject}${p.stream ? ", " + p.stream : ""})`
+                      )
+                      .join(", ")
+                  : "None"
+              }</p>
+            `;
+            const teacherGradeEl = document.getElementById("teacherGrade");
+            const teacherSectionEl = document.getElementById("teacherSection");
+            const teacherBehaviorGradeEl = document.getElementById(
+              "teacherBehaviorGrade"
+            );
+            const teacherBehaviorSectionEl = document.getElementById(
+              "teacherBehaviorSection"
+            );
+            const grades = teacher.gradeSectionPairs
+              ? [
+                  ...new Set(teacher.gradeSectionPairs.map((p) => p.grade)),
+                ].sort((a, b) => a - b)
+              : [];
+            const sections = teacher.gradeSectionPairs
+              ? [
+                  ...new Set(teacher.gradeSectionPairs.map((p) => p.section)),
+                ].sort()
+              : [];
+            teacherGradeEl.innerHTML = grades
+              .map((g) => `<option value="${g}">Grade ${g}</option>`)
+              .join("");
+            teacherGradeEl.value = grades[0] || "";
+            teacherSectionEl.innerHTML =
+              '<option value="">Select Section</option>' +
+              sections
+                .map((s) => `<option value="${s}">Section ${s}</option>`)
+                .join("");
+            teacherSectionEl.value = sections[0] || "";
+            teacherBehaviorGradeEl.innerHTML = grades
+              .map((g) => `<option value="${g}">Grade ${g}</option>`)
+              .join("");
+            teacherBehaviorGradeEl.value = grades[0] || "";
+            teacherBehaviorSectionEl.innerHTML =
+              '<option value="">Select Section</option>' +
+              sections
+                .map((s) => `<option value="${s}">Section ${s}</option>`)
+                .join("");
+            teacherBehaviorSectionEl.value = sections[0] || "";
+            fillTeacherSubjects();
+            populateStudentSelects();
+            populateBehaviorStudentSelects();
+          }
+          renderTeacherComments();
+        }
+        if (state.currentUser.role === "student") {
+          populateCommentTeacherSelect();
+          renderStudentComments();
+        }
+        if (state.currentUser.role === "admin") {
+          populateSubjectSelect();
+          renderStudentsTable(1);
+          renderTeachersTable(1);
+          renderCommentsTable(1);
+          renderSectionsTable();
+          updateSubjectTable();
+          updatePermissionUI();
+          applyPermissions();
+        }
+      }
+      // Student Registration
+      function registerStudent() {
+        if (!config.permissions.studentRegistration) {
+          showError(
+            "registerMsg",
+            "Student registration is currently disabled"
+          );
+          return;
+        }
+        const firstName = document
+          .getElementById("firstName")
+          .value.trim();
+        const middleName = document
+          .getElementById("middleName")
+          .value.trim();
+        const lastName = document
+          .getElementById("lastName")
+          .value.trim();
+        const phone = document.getElementById("phone").value.trim();
+        const emergencyName = document
+          .getElementById("emergencyName")
+          .value.trim();
+        const emergencyPhone = document
+          .getElementById("emergencyPhone")
+          .value.trim();
+        const gender = document.getElementById("gender").value;
+        const grade = Number(document.getElementById("grade").value);
+        const section = document.getElementById("section").value;
+        const stream = document.getElementById("stream").value;
+        if (
+          !firstName ||
+          !middleName ||
+          !lastName ||
+          !phone ||
+          !emergencyName ||
+          !emergencyPhone ||
+          !gender ||
+          !grade ||
+          !section ||
+          ((grade === 11 || grade === 12) && !stream)
+        ) {
+          showError("registerMsg", "Please fill all required fields");
+          return;
+        }
+        if (
+          !validateName(firstName) ||
+          !validateName(middleName) ||
+          !validateName(lastName) ||
+          !validateName(emergencyName)
+        ) {
+          showError(
+            "registerMsg",
+            "Names can only contain letters and spaces"
+          );
+          return;
+        }
+        if (!validatePhone(phone) || !validatePhone(emergencyPhone)) {
+          showError(
+            "registerMsg",
+            "Phone numbers must be 10-15 digits long"
+          );
+          return;
+        }
+        const existingStudent = state.students.find(
+          (s) =>
+            s.firstName.toLowerCase() === firstName.toLowerCase() &&
+            s.middleName.toLowerCase() === middleName.toLowerCase() &&
+            s.lastName.toLowerCase() === lastName.toLowerCase() &&
+            s.grade === grade &&
+            s.section === section &&
+            s.stream === stream
+        );
+        if (existingStudent && !state.isEditingStudent) {
+          showError("registerMsg", "Student already exists");
+          return;
+        }
+        let student;
+        let message;
+        if (state.isEditingStudent && state.studentToEdit) {
+          student = findById(state.students, state.studentToEdit.id);
+          if (!student) {
+            showError("registerMsg", "Student not found for editing");
+            return;
+          }
+          student.firstName = firstName;
+          student.middleName = middleName;
+          student.lastName = lastName;
+          student.phone = phone;
+          student.emergencyName = emergencyName;
+          student.emergencyPhone = emergencyPhone;
+          student.gender = gender;
+          student.grade = grade;
+          student.section = section;
+          student.stream = stream;
+          message = "Student updated successfully!";
+        } else {
+          const id = nextId(state.students, 1000);
+          const username = generateUsername(firstName, lastName, "student");
+          student = {
+            id,
+            firstName,
+            middleName,
+            lastName,
+            phone,
+            emergencyName,
+            emergencyPhone,
+            gender,
+            grade,
+            section,
+            stream,
+            username,
+            password: config.defaultPasswords.student,
+          };
+          state.students.push(student);
+          message = `Student registered successfully! Username: ${username}, Password: ${config.defaultPasswords.student}`;
+        }
+        saveData();
+        showSuccess("registerMsg", message);
+        resetStudentForm();
+        if (state.currentUser.role === "admin") {
+          renderStudentsTable(1);
+        }
+      }
+      function resetStudentForm() {
+        document.getElementById("firstName").value = "";
+        document.getElementById("middleName").value = "";
+        document.getElementById("lastName").value = "";
+        document.getElementById("phone").value = "";
+        document.getElementById("emergencyName").value = "";
+        document.getElementById("emergencyPhone").value = "";
+        document.getElementById("gender").value = "";
+        document.getElementById("grade").value = "";
+        document.getElementById("section").value = "";
+        document.getElementById("stream").value = "";
+        toggleStreamSelection();
+        document.getElementById("studentRegisterTitle").textContent =
+          "Register New Student";
+        document.getElementById("registerBtn").textContent = "Register Student";
+        state.isEditingStudent = false;
+        state.studentToEdit = null;
+      }
+      function editStudent(id) {
+        const student = findById(state.students, id);
+        if (!student) {
+          showError("registerMsg", "Student not found");
+          return;
+        }
+        state.isEditingStudent = true;
+        state.studentToEdit = student;
+        document.getElementById("firstName").value = student.firstName;
+        document.getElementById("middleName").value = student.middleName;
+        document.getElementById("lastName").value = student.lastName;
+        document.getElementById("phone").value = student.phone;
+        document.getElementById("emergencyName").value = student.emergencyName;
+        document.getElementById("emergencyPhone").value = student.emergencyPhone;
+        document.getElementById("gender").value = student.gender;
+        document.getElementById("grade").value = student.grade;
+        document.getElementById("section").value = student.section;
+        document.getElementById("stream").value = student.stream || "";
+        toggleStreamSelection();
+        document.getElementById("studentRegisterTitle").textContent =
+          "Edit Student";
+        document.getElementById("registerBtn").textContent = "Update Student";
+        showPage("registerPage");
+      }
+      // Teacher Registration
+      function registerTeacher() {
+        if (!config.permissions.teacherRegistration) {
+          showError(
+            "teacherRegisterMsg",
+            "Teacher registration is currently disabled"
+          );
+          return;
+        }
+        const firstName = document
+          .getElementById("teacherFirstName")
+          .value.trim();
+        const middleName = document
+          .getElementById("teacherMiddleName")
+          .value.trim();
+        const lastName = document
+          .getElementById("teacherLastName")
+          .value.trim();
+        const gender = document.getElementById("teacherGender").value;
+        const subjectSpecialty = document.getElementById(
+          "teacherSubjectSpecialty"
+        ).value;
+        if (
+          !firstName ||
+          !middleName ||
+          !lastName ||
+          !gender ||
+          !subjectSpecialty ||
+          state.gradeSectionPairs.length === 0
+        ) {
+          showError(
+            "teacherRegisterMsg",
+            "Please fill all required fields and select at least one valid grade and section"
+          );
+          return;
+        }
+        if (
+          !validateName(firstName) ||
+          !validateName(middleName) ||
+          !validateName(lastName)
+        ) {
+          showError(
+            "teacherRegisterMsg",
+            "Names can only contain letters and spaces"
+          );
+          return;
+        }
+
+        // Validate for assignment conflicts
+        for (const pair of state.gradeSectionPairs) {
+            for (const existingTeacher of state.teachers) {
+                // Skip self-check when editing
+                if (state.isEditingTeacher && state.teacherToEdit && existingTeacher.id === state.teacherToEdit.id) {
+                    continue;
+                }
+
+                const isAssigned = existingTeacher.gradeSectionPairs.some(
+                    (existingPair) =>
+                        existingPair.grade === pair.grade &&
+                        existingPair.section === pair.section &&
+                        existingPair.subject === pair.subject &&
+                        existingPair.stream === pair.stream
+                );
+
+                if (isAssigned) {
+                    showError(
+                        "teacherRegisterMsg",
+                        `Assignment conflict: Grade ${pair.grade} - Section ${pair.section} for ${pair.subject} ${pair.stream ? `(${pair.stream})` : ''} is already assigned to another teacher.`
+                    );
+                    return; // Prevent registration
+                }
+            }
+        }
+
+        const existingTeacher = state.teachers.find(
+          (t) =>
+            t.firstName.toLowerCase() === firstName.toLowerCase() &&
+            t.middleName.toLowerCase() === middleName.toLowerCase() &&
+            t.lastName.toLowerCase() === lastName.toLowerCase() &&
+            t.subjectSpecialty === subjectSpecialty
+        );
+        if (existingTeacher && !state.isEditingTeacher) {
+          showError("teacherRegisterMsg", "Teacher already exists");
+          return;
+        }
+        let teacher;
+        let message;
+        if (state.isEditingTeacher && state.teacherToEdit) {
+          teacher = findById(state.teachers, state.teacherToEdit.id);
+          if (!teacher) {
+            showError("teacherRegisterMsg", "Teacher not found for editing");
+            return;
+          }
+          teacher.firstName = firstName;
+          teacher.middleName = middleName;
+          teacher.lastName = lastName;
+          teacher.gender = gender;
+          teacher.subjectSpecialty = subjectSpecialty;
+          teacher.gradeSectionPairs = [...state.gradeSectionPairs];
+          message = "Teacher updated successfully!";
+        } else {
+          const id = nextId(state.teachers, 2000);
+          const username = generateUsername(firstName, lastName, "teacher");
+          teacher = {
+            id,
+            firstName,
+            middleName,
+            lastName,
+            gender,
+            subjectSpecialty,
+            gradeSectionPairs: [...state.gradeSectionPairs],
+            username,
+            password: config.defaultPasswords.teacher,
+          };
+          state.teachers.push(teacher);
+          message = `Teacher registered successfully! Username: ${username}, Password: ${config.defaultPasswords.teacher}`;
+        }
+        saveData();
+        showSuccess("teacherRegisterMsg", message);
+        resetTeacherForm();
+        if (state.currentUser.role === "admin") {
+          renderTeachersTable(1);
+        }
+      }
+      function resetTeacherForm() {
+        document.getElementById("teacherFirstName").value = "";
+        document.getElementById("teacherMiddleName").value = "";
+        document.getElementById("teacherLastName").value = "";
+        document.getElementById("teacherGender").value = "";
+        document.getElementById("teacherSubjectSpecialty").value = "";
+        const pairsContainer = document.getElementById("gradeSectionPairs");
+        pairsContainer.innerHTML = `
+          <div class="grade-section-pair">
+            <label>Grade(s):</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" name="teacherGrade0" value="9" onchange="updateTeacherSections()"> Grade 9</label>
+              <label><input type="checkbox" name="teacherGrade0" value="10" onchange="updateTeacherSections()"> Grade 10</label>
+              <label><input type="checkbox" name="teacherGrade0" value="11" onchange="updateTeacherSections()"> Grade 11</label>
+              <label><input type="checkbox" name="teacherGrade0" value="12" onchange="updateTeacherSections()"> Grade 12</label>
+            </div>
+            <label id="streamLabel0" class="hidden">Stream for Grade 11/12:</label>
+            <select id="stream0" class="hidden" onchange="updateTeacherSections()">
+              <option value="">Select Stream</option>
+              <option value="Natural Science">Natural Science</option>
+              <option value="Social Science">Social Science</option>
+            </select>
+            <label>Section(s):</label>
+            <div class="checkbox-group" id="teacherSection0">
+              ${config.sections
+                .map(
+                  (section) =>
+                    `<label><input type="checkbox" name="teacherSection0" value="${section}" onchange="updateTeacherSections()"> Section ${section}</label>`
+                )
+                .join("")}
+            </div>
+            <button type="button" class="secondary" onclick="addGradeSectionPair()" style="margin-top: 5px">Add Another Grade/Section</button>
+          </div>
+        `;
+        state.gradeSectionPairs = [];
+        document.getElementById("teacherRegisterTitle").textContent =
+          "Register New Teacher";
+        document.getElementById("teacherRegisterBtn").textContent =
+          "Register Teacher";
+        state.isEditingTeacher = false;
+        state.teacherToEdit = null;
+      }
+      function editTeacher(id) {
+        const teacher = findById(state.teachers, id);
+        if (!teacher) {
+          showError("teacherRegisterMsg", "Teacher not found");
+          return;
+        }
+        state.isEditingTeacher = true;
+        state.teacherToEdit = teacher;
+        document.getElementById("teacherFirstName").value = teacher.firstName;
+        document.getElementById("teacherMiddleName").value = teacher.middleName;
+        document.getElementById("teacherLastName").value = teacher.lastName;
+        document.getElementById("teacherGender").value = teacher.gender;
+        document.getElementById("teacherSubjectSpecialty").value =
+          teacher.subjectSpecialty;
+        const pairsContainer = document.getElementById("gradeSectionPairs");
+        pairsContainer.innerHTML = "";
+        const gradeGroups = {};
+        teacher.gradeSectionPairs.forEach((pair) => {
+          const key = `${pair.grade}-${pair.stream || ""}`;
+          if (!gradeGroups[key]) {
+            gradeGroups[key] = { grade: pair.grade, stream: pair.stream, sections: [] };
+          }
+          gradeGroups[key].sections.push(pair.section);
+        });
+        Object.values(gradeGroups).forEach((group, index) => {
+          const pairDiv = document.createElement("div");
+          pairDiv.className = "grade-section-pair";
+          pairDiv.innerHTML = `
+            <label>Grade(s):</label>
+            <div class="checkbox-group">
+              <label><input type="checkbox" name="teacherGrade${index}" value="9" ${
+                group.grade === 9 ? "checked" : ""
+              } onchange="updateTeacherSections()"> Grade 9</label>
+              <label><input type="checkbox" name="teacherGrade${index}" value="10" ${
+                group.grade === 10 ? "checked" : ""
+              } onchange="updateTeacherSections()"> Grade 10</label>
+              <label><input type="checkbox" name="teacherGrade${index}" value="11" ${
+                group.grade === 11 ? "checked" : ""
+              } onchange="updateTeacherSections()"> Grade 11</label>
+              <label><input type="checkbox" name="teacherGrade${index}" value="12" ${
+                group.grade === 12 ? "checked" : ""
+              } onchange="updateTeacherSections()"> Grade 12</label>
+            </div>
+            <label id="streamLabel${index}" ${
+              group.grade >= 11 ? "" : 'class="hidden"'
+            }>Stream for Grade 11/12:</label>
+            <select id="stream${index}" ${
+              group.grade >= 11 ? "" : 'class="hidden"'
+            } onchange="updateTeacherSections()">
+              <option value="">Select Stream</option>
+              <option value="Natural Science" ${
+                group.stream === "Natural Science" ? "selected" : ""
+              }>Natural Science</option>
+              <option value="Social Science" ${
+                group.stream === "Social Science" ? "selected" : ""
+              }>Social Science</option>
+            </select>
+            <label>Section(s):</label>
+            <div class="checkbox-group" id="teacherSection${index}">
+              ${config.sections
+                .map(
+                  (section) =>
+                    `<label><input type="checkbox" name="teacherSection${index}" value="${section}" ${
+                      group.sections.includes(section) ? "checked" : ""
+                    } onchange="updateTeacherSections()"> Section ${section}</label>`
+                )
+                .join("")}
+            </div>
+            <button type="button" class="secondary" style="margin-top: 5px" onclick="removeGradeSectionPair(this)">Remove</button>
+          `;
+          pairsContainer.appendChild(pairDiv);
+        });
+        const addButton = document.createElement("button");
+        addButton.type = "button";
+        addButton.className = "secondary";
+        addButton.style.marginTop = "5px";
+        addButton.textContent = "Add Another Grade/Section";
+        addButton.onclick = addGradeSectionPair;
+        pairsContainer.appendChild(addButton);
+        state.gradeSectionPairs = [...teacher.gradeSectionPairs];
+        document.getElementById("teacherRegisterTitle").textContent =
+          "Edit Teacher";
+        document.getElementById("teacherRegisterBtn").textContent =
+          "Update Teacher";
+        updateTeacherSections();
+        showPage("adminPage");
+      }
+      // Table Rendering
+      function renderStudentsTable(page) {
+        const tbody = document.getElementById("studentsTableBody");
+        const search = document.getElementById("studentSearch").value
+          .trim()
+          .toLowerCase();
+        const filteredStudents = state.students
+          .filter(
+            (s) =>
+              s.id.toString().includes(search) ||
+              `${s.firstName} ${s.middleName} ${s.lastName}`
+                .toLowerCase()
+                .includes(search)
+          )
+          .sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        const start = (page - 1) * config.pageSize;
+        const end = start + config.pageSize;
+        const paginatedStudents = filteredStudents.slice(start, end);
+        tbody.innerHTML = "";
+        paginatedStudents.forEach((student) => {
+          const behaviorGrades = state.scores
+            .filter(
+              (s) =>
+                s.studentId === student.id &&
+                s.subject === "Behavior" &&
+                s.examType === "Behavior"
+            )
+            .map(
+              (s) =>
+                `${s.term}: ${s.score} (${new Date(
+                  s.timestamp
+                ).toLocaleDateString()})`
+            )
+            .join(", ") || "None";
+          tbody.innerHTML += `
+            <tr>
+              <td><input type="checkbox" class="student-checkbox" data-id="${student.id}"></td>
+              <td>${student.id}</td>
+              <td>${student.firstName} ${student.middleName} ${student.lastName}</td>
+              <td>${student.grade}</td>
+              <td>${student.section}</td>
+              <td>${student.stream || "N/A"}</td>
+              <td>${student.gender}</td>
+              <td>${student.phone}</td>
+              <td>${student.emergencyName} (${student.emergencyPhone})</td>
+              <td>${student.username}</td>
+              <td>${behaviorGrades}</td>
+              <td>
+                <button class="primary" onclick="editStudent(${student.id})">Edit</button>
+                <button class="secondary" onclick="deleteStudent(${student.id})">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        renderPagination(
+          "studentsPagination",
+          filteredStudents.length,
+          page,
+          (p) => renderStudentsTable(p)
+        );
+      }
+      function deleteStudent(id) {
+        if (!confirm("Are you sure you want to delete this student?")) return;
+        state.students = state.students.filter((s) => s.id !== Number(id));
+        state.scores = state.scores.filter((s) => s.studentId !== Number(id));
+        state.comments = state.comments.filter(
+          (c) => c.studentId !== Number(id)
+        );
+        saveData();
+        renderStudentsTable(1);
+        showSuccess("registerMsg", "Student deleted successfully!");
+      }
+      function deleteSelectedStudents() {
+        const checkboxes = document.querySelectorAll(
+          ".student-checkbox:checked"
+        );
+        const ids = Array.from(checkboxes).map((cb) =>
+          Number(cb.dataset.id)
+        );
+        if (ids.length === 0) {
+          showError("registerMsg", "No students selected");
+          return;
+        }
+        if (!confirm("Are you sure you want to delete the selected students?"))
+          return;
+        state.students = state.students.filter((s) => !ids.includes(s.id));
+        state.scores = state.scores.filter((s) => !ids.includes(s.studentId));
+        state.comments = state.comments.filter(
+          (c) => !ids.includes(c.studentId)
+        );
+        saveData();
+        renderStudentsTable(1);
+        showSuccess("registerMsg", "Selected students deleted successfully!");
+      }
+      function exportStudents() {
+        const headers = [
+          "ID",
+          "First Name",
+          "Middle Name",
+          "Last Name",
+          "Grade",
+          "Section",
+          "Stream",
+          "Gender",
+          "Phone",
+          "Emergency Name",
+          "Emergency Phone",
+          "Username",
+        ];
+        const data = state.students.map((s) => [
+          s.id,
+          s.firstName,
+          s.middleName,
+          s.lastName,
+          s.grade,
+          s.section,
+          s.stream || "",
+          s.gender,
+          s.phone,
+          s.emergencyName,
+          s.emergencyPhone,
+          s.username,
+        ]);
+        const csv = [
+          headers.join(","),
+          ...data.map((row) => row.join(",")),
+        ].join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "students.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      function renderTeachersTable(page) {
+        const tbody = document.getElementById("teachersTableBody");
+        const search = document.getElementById("teacherSearch").value
+          .trim()
+          .toLowerCase();
+        const filteredTeachers = state.teachers
+          .filter(
+            (t) =>
+              t.id.toString().includes(search) ||
+              `${t.firstName} ${t.lastName}`.toLowerCase().includes(search)
+          )
+          .sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        const start = (page - 1) * config.pageSize;
+        const end = start + config.pageSize;
+        const paginatedTeachers = filteredTeachers.slice(start, end);
+        tbody.innerHTML = "";
+        paginatedTeachers.forEach((teacher) => {
+          const gradeSectionPairs = teacher.gradeSectionPairs
+            ? teacher.gradeSectionPairs
+                .map(
+                  (p) =>
+                    `Grade ${p.grade} - Section ${p.section}${
+                      p.stream ? " (" + p.stream + ")" : ""
+                    }`
+                )
+                .join(", ")
+            : "None";
+          tbody.innerHTML += `
+            <tr>
+              <td><input type="checkbox" class="teacher-checkbox" data-id="${teacher.id}"></td>
+              <td>${teacher.id}</td>
+              <td>${teacher.firstName} ${teacher.middleName} ${teacher.lastName}</td>
+              <td>${teacher.gender}</td>
+              <td>${teacher.subjectSpecialty}</td>
+              <td>${gradeSectionPairs}</td>
+              <td>${teacher.username}</td>
+              <td>
+                <button class="primary" onclick="editTeacher(${teacher.id})">Edit</button>
+                <button class="secondary" onclick="deleteTeacher(${teacher.id})">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        renderPagination(
+          "teachersPagination",
+          filteredTeachers.length,
+          page,
+          (p) => renderTeachersTable(p)
+        );
+      }
+      function deleteTeacher(id) {
+        if (!confirm("Are you sure you want to delete this teacher?")) return;
+        state.teachers = state.teachers.filter((t) => t.id !== Number(id));
+        state.scores = state.scores.filter((s) => s.teacherId !== Number(id));
+        state.comments = state.comments.filter(
+          (c) => c.teacherId !== Number(id) && c.respondedBy !== Number(id)
+        );
+        saveData();
+        renderTeachersTable(1);
+        showSuccess("teacherRegisterMsg", "Teacher deleted successfully!");
+      }
+      function deleteSelectedTeachers() {
+        const checkboxes = document.querySelectorAll(
+          ".teacher-checkbox:checked"
+        );
+        const ids = Array.from(checkboxes).map((cb) =>
+          Number(cb.dataset.id)
+        );
+        if (ids.length === 0) {
+          showError("teacherRegisterMsg", "No teachers selected");
+          return;
+        }
+        if (!confirm("Are you sure you want to delete the selected teachers?"))
+          return;
+        state.teachers = state.teachers.filter((t) => !ids.includes(t.id));
+        state.scores = state.scores.filter((s) => !ids.includes(s.teacherId));
+        state.comments = state.comments.filter(
+          (c) => !ids.includes(c.teacherId) && !ids.includes(c.respondedBy)
+        );
+        saveData();
+        renderTeachersTable(1);
+        showSuccess(
+          "teacherRegisterMsg",
+          "Selected teachers deleted successfully!"
+        );
+      }
+      function exportTeachers() {
+        const headers = [
+          "ID",
+          "First Name",
+          "Middle Name",
+          "Last Name",
+          "Gender",
+          "Subject Specialty",
+          "Grade-Section-Stream Pairs",
+          "Username",
+        ];
+        const data = state.teachers.map((t) => [
+          t.id,
+          t.firstName,
+          t.middleName,
+          t.lastName,
+          t.gender,
+          t.subjectSpecialty,
+          t.gradeSectionPairs
+            ? t.gradeSectionPairs
+                .map(
+                  (p) =>
+                    `Grade ${p.grade}-Section ${p.section}${
+                      p.stream ? "-" + p.stream : ""
+                    }`
+                )
+                .join(";")
+            : "",
+          t.username,
+        ]);
+        const csv = [
+          headers.join(","),
+          ...data.map((row) => row.join(",")),
+        ].join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "teachers.csv";
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      function renderPagination(containerId, totalItems, currentPage, callback) {
+        const totalPages = Math.ceil(totalItems / config.pageSize);
+        const container = document.getElementById(containerId);
+        container.innerHTML = "";
+        if (totalPages <= 1) return;
+        const prevButton = document.createElement("button");
+        prevButton.textContent = "Previous";
+        prevButton.disabled = currentPage === 1;
+        prevButton.onclick = () => callback(currentPage - 1);
+        container.appendChild(prevButton);
+        for (let i = 1; i <= totalPages; i++) {
+          const button = document.createElement("button");
+          button.textContent = i;
+          button.disabled = i === currentPage;
+          button.onclick = () => callback(i);
+          container.appendChild(button);
+        }
+        const nextButton = document.createElement("button");
+        nextButton.textContent = "Next";
+        nextButton.disabled = currentPage === totalPages;
+        nextButton.onclick = () => callback(currentPage + 1);
+        container.appendChild(nextButton);
+      }
+      function toggleSelectAll(tbodyId, checkboxId) {
+        const selectAll = document.getElementById(checkboxId).checked;
+        const checkboxes = document
+          .getElementById(tbodyId)
+          .querySelectorAll('input[type="checkbox"]');
+        checkboxes.forEach((cb) => (cb.checked = selectAll));
+      }
+      // Score Management
+      function fillTeacherSubjects() {
+        const grade = Number(document.getElementById("teacherGrade").value);
+        const teacher = findById(state.teachers, state.currentUser.id);
+        const subjectSelect = document.getElementById("teacherSubject");
+        subjectSelect.innerHTML = '<option value="">Select Subject</option>';
+        if (!grade || !teacher) return;
+        const subjects = grade >= 11
+          ? config.gradeSubjects[grade][
+              teacher.gradeSectionPairs.find((p) => p.grade === grade)?.stream || ""
+            ] || []
+          : config.gradeSubjects[grade] || [];
+        subjects
+          .filter((subject) => subject === teacher.subjectSpecialty)
+          .forEach((subject) => {
+            subjectSelect.innerHTML += `<option value="${subject}">${subject}</option>`;
+          });
+      }
+      function populateStudentSelects() {
+        const grade = Number(document.getElementById("teacherGrade").value);
+        const section = document.getElementById("teacherSection").value;
+        const teacher = findById(state.teachers, state.currentUser.id);
+        const studentSelect = document.getElementById("teacherStudentSelect");
+        const studentIdInput = document.getElementById("teacherStudentId");
+        const studentNameInput = document.getElementById("teacherStudentName");
+        studentSelect.innerHTML = '<option value="">Select Student</option>';
+        studentIdInput.value = "";
+        studentNameInput.value = "";
+        fillTeacherSubjects();
+        if (!grade || !section || !teacher) return;
+        const stream = teacher.gradeSectionPairs.find(
+          (p) => p.grade === grade && p.section === section
+        )?.stream;
+        const students = state.students
+          .filter(
+            (s) =>
+              s.grade === grade &&
+              s.section === section &&
+              (s.stream === stream || (!s.stream && !stream))
+          )
+          .sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        students.forEach((student) => {
+          studentSelect.innerHTML += `
+            <option value="${student.id}">${student.id} — ${student.firstName} ${student.lastName}</option>
+          `;
+        });
+        studentIdInput.oninput = () => {
+          const student = findById(state.students, studentIdInput.value);
+          if (student && student.grade === grade && student.section === section) {
+            studentNameInput.value = `${student.firstName} ${student.lastName}`;
+            studentSelect.value = student.id;
+          } else {
+            studentNameInput.value = "";
+            studentSelect.value = "";
+          }
+        };
+        studentSelect.onchange = () => {
+          const student = findById(state.students, studentSelect.value);
+          if (student) {
+            studentIdInput.value = student.id;
+            studentNameInput.value = `${student.firstName} ${student.lastName}`;
+          }
+        };
+      }
+      function populateBehaviorStudentSelects() {
+        const grade = Number(
+          document.getElementById("teacherBehaviorGrade").value
+        );
+        const section = document.getElementById("teacherBehaviorSection").value;
+        const studentSelect = document.getElementById(
+          "teacherBehaviorStudentSelect"
+        );
+        studentSelect.innerHTML = '<option value="">Select Student</option>';
+        if (!grade || !section) return;
+        const teacher = findById(state.teachers, state.currentUser.id);
+        if (!teacher) return;
+        const stream = teacher.gradeSectionPairs.find(
+          (p) => p.grade === grade && p.section === section
+        )?.stream;
+        const students = state.students
+          .filter(
+            (s) =>
+              s.grade === grade &&
+              s.section === section &&
+              (s.stream === stream || (!s.stream && !stream))
+          )
+          .sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        students.forEach((student) => {
+          studentSelect.innerHTML += `
+            <option value="${student.id}">${student.id} — ${student.firstName} ${student.lastName}</option>
+          `;
+        });
+      }
+      function submitScore() {
+        if (!config.permissions.scoreSubmission) {
+          showError("teacherMsg", "Score submission is currently disabled");
+          return;
+        }
+        const grade = Number(document.getElementById("teacherGrade").value);
+        const section = document.getElementById("teacherSection").value;
+        const studentId = document.getElementById("teacherStudentSelect").value;
+        const subject = document.getElementById("teacherSubject").value;
+        const term = document.getElementById("teacherTerm").value;
+        const examType = document.getElementById("teacherExam").value;
+        const score = Number(document.getElementById("teacherScore").value);
+        const teacher = findById(state.teachers, state.currentUser.id);
+        if (
+          !grade ||
+          !section ||
+          !studentId ||
+          !subject ||
+          !term ||
+          !examType ||
+          isNaN(score)
+        ) {
+          showError("teacherMsg", "Please fill all required fields");
+          return;
+        }
+        if (score < 0 || score > 100) {
+          showError("teacherMsg", "Score must be between 0 and 100");
+          return;
+        }
+        const student = findById(state.students, studentId);
+        if (!student) {
+          showError("teacherMsg", "Student not found");
+          return;
+        }
+        if (student.grade !== grade || student.section !== section) {
+          showError("teacherMsg", "Student does not belong to selected grade/section");
+          return;
+        }
+        const teacherPair = teacher.gradeSectionPairs.find(
+          (p) =>
+            p.grade === grade &&
+            p.section === section &&
+            p.subject === subject &&
+            p.stream === student.stream
+        );
+        if (!teacherPair) {
+          showError(
+            "teacherMsg",
+            "You are not assigned to this grade/section/subject/stream"
+          );
+          return;
+        }
+        const existingScore = state.scores.find(
+          (s) =>
+            s.studentId === Number(studentId) &&
+            s.grade === grade &&
+            s.section === section &&
+            s.stream === student.stream &&
+            s.subject === subject &&
+            s.term === term &&
+            s.examType === examType &&
+            s.teacherId === teacher.id
+        );
+        if (existingScore) {
+          existingScore.score = score;
+          existingScore.timestamp = new Date().toISOString();
+        } else {
+          state.scores.push({
+            id: nextId(state.scores, 1),
+            studentId: Number(studentId),
+            grade,
+            section,
+            stream: student.stream,
+            subject,
+            term,
+            examType,
+            score,
+            teacherId: teacher.id,
+            timestamp: new Date().toISOString(),
+          });
+        }
+        saveData();
+        showSuccess("teacherMsg", "Score submitted successfully!");
+        document.getElementById("teacherScore").value = "";
+      }
+      function submitBehaviorGrade() {
+        if (!config.permissions.behaviorGrading) {
+          showError(
+            "teacherBehaviorMsg",
+            "Behavior grade submission is currently disabled"
+          );
+          return;
+        }
+        const grade = Number(
+          document.getElementById("teacherBehaviorGrade").value
+        );
+        const section = document.getElementById("teacherBehaviorSection").value;
+        const studentId = document.getElementById(
+          "teacherBehaviorStudentSelect"
+        ).value;
+        const behaviorScore = document.getElementById(
+          "teacherBehaviorScore"
+        ).value;
+        const term = document.getElementById("teacherBehaviorTerm").value;
+        const teacher = findById(state.teachers, state.currentUser.id);
+        if (!grade || !section || !studentId || !behaviorScore || !term) {
+          showError("teacherBehaviorMsg", "Please fill all required fields");
+          return;
+        }
+        const student = findById(state.students, studentId);
+        if (!student) {
+          showError("teacherBehaviorMsg", "Student not found");
+          return;
+        }
+        if (student.grade !== grade || student.section !== section) {
+          showError(
+            "teacherBehaviorMsg",
+            "Student does not belong to selected grade/section"
+          );
+          return;
+        }
+        const teacherPair = teacher.gradeSectionPairs.find(
+          (p) => p.grade === grade && p.section === section && p.stream === student.stream
+        );
+        if (!teacherPair) {
+          showError(
+            "teacherBehaviorMsg",
+            "You are not assigned to this grade/section/stream"
+          );
+          return;
+        }
+        const existingScore = state.scores.find(
+          (s) =>
+            s.studentId === Number(studentId) &&
+            s.grade === grade &&
+            s.section === section &&
+            s.stream === student.stream &&
+            s.subject === "Behavior" &&
+            s.term === term &&
+            s.examType === "Behavior" &&
+            s.teacherId === teacher.id
+        );
+        if (existingScore) {
+          existingScore.score = behaviorScore;
+          existingScore.timestamp = new Date().toISOString();
+        } else {
+          state.scores.push({
+            id: nextId(state.scores, 1),
+            studentId: Number(studentId),
+            grade,
+            section,
+            stream: student.stream,
+            subject: "Behavior",
+            term,
+            examType: "Behavior",
+            score: behaviorScore,
+            teacherId: teacher.id,
+            timestamp: new Date().toISOString(),
+          });
+        }
+        saveData();
+        showSuccess(
+          "teacherBehaviorMsg",
+          "Behavior grade submitted successfully!"
+        );
+        document.getElementById("teacherBehaviorScore").value = "";
+      }
+      function viewScores() {
+        const selectedTerm = document.getElementById("viewTerm").value;
+        const student = findById(state.students, state.currentUser.id);
+        if (!student) {
+            showError("studentCommentMsg", "Student not found");
+            return;
+        }
+
+        const tableContainer = document.getElementById("scoresTable");
+        tableContainer.innerHTML = ''; // Clear previous content
+
+        const allStudentsInSection = state.students.filter(s =>
+            s.grade === student.grade &&
+            s.section === student.section &&
+            s.stream === student.stream
+        );
+
+        const getSubjectsForStudent = (currentStudent) => {
+            if (!currentStudent) return [];
+            const grade = currentStudent.grade;
+            if (grade >= 11) {
+                return config.gradeSubjects[grade]?.[currentStudent.stream] || [];
+            }
+            return config.gradeSubjects[grade] || [];
+        };
+
+        const studentSubjects = getSubjectsForStudent(student);
+
+        const calculateTermResults = (studentId, term, subjects) => {
+            const studentScores = state.scores.filter(s => s.studentId === studentId && s.term === term && s.examType !== "Behavior");
+            
+            const results = {
+                subjectDetails: {},
+                total: 0,
+                average: 0,
+                status: '',
+                rank: 0,
+            };
+
+            subjects.forEach(subject => {
+                const quiz = studentScores.find(s => s.subject === subject && s.examType === 'Quiz')?.score || 0;
+                const assignment = studentScores.find(s => s.subject === subject && s.examType === 'Assignment')?.score || 0;
+                const midterm = studentScores.find(s => s.subject === subject && s.examType === 'Midterm')?.score || 0;
+                const final = studentScores.find(s => s.subject === subject && s.examType === 'Final')?.score || 0;
+                
+                const sum = Number(quiz) + Number(assignment) + Number(midterm) + Number(final);
+                
+                results.subjectDetails[subject] = { quiz, assignment, midterm, final, sum };
+                results.total += sum;
+            });
+
+            if (subjects.length > 0) {
+                results.average = results.total / subjects.length;
+            }
+            
+            results.status = results.average >= 50 ? 'Pass' : 'Fail';
+            return results;
+        };
+
+        const calculateRank = (currentStudentId, allStudents, term) => {
+            const studentTotals = allStudents.map(s => {
+                const subjects = getSubjectsForStudent(s);
+                const termResults = calculateTermResults(s.id, term, subjects);
+                return { studentId: s.id, total: termResults.total };
+            });
+
+            studentTotals.sort((a, b) => b.total - a.total);
+
+            const rank = studentTotals.findIndex(s => s.studentId === currentStudentId) + 1;
+            return rank > 0 ? rank : allStudents.length;
+        };
+        
+        const calculateOverallRank = (currentStudentId, allStudents) => {
+            const studentTotals = allStudents.map(s => {
+                const subjects = getSubjectsForStudent(s);
+                const term1Results = calculateTermResults(s.id, 'Term 1', subjects);
+                const term2Results = calculateTermResults(s.id, 'Term 2', subjects);
+                
+                let overallTotal = 0;
+                subjects.forEach(subject => {
+                    const sumT1 = term1Results.subjectDetails[subject]?.sum || 0;
+                    const sumT2 = term2Results.subjectDetails[subject]?.sum || 0;
+                    overallTotal += (sumT1 + sumT2) / 2;
+                });
+
+                return { studentId: s.id, total: overallTotal };
+            });
+
+            studentTotals.sort((a, b) => b.total - a.total);
+            const rank = studentTotals.findIndex(s => s.studentId === currentStudentId) + 1;
+            return rank > 0 ? rank : allStudents.length;
+        };
+
+        const renderTermTable = (term, results) => {
+            return `
+                <h3 style="margin-top: 20px; font-size: 1.2em;">${term} Results</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Quiz</th>
+                            <th>Assignment</th>
+                            <th>Midterm</th>
+                            <th>Final</th>
+                            <th>Sum (${term})</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(results.subjectDetails).map(([subject, scores]) => `
+                            <tr>
+                                <td>${subject}</td>
+                                <td>${scores.quiz}</td>
+                                <td>${scores.assignment}</td>
+                                <td>${scores.midterm}</td>
+                                <td>${scores.final}</td>
+                                <td><strong>${scores.sum.toFixed(2)}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="comment-block">
+                    <p><strong>Total ${term}:</strong> ${results.total.toFixed(2)}</p>
+                    <p><strong>Average ${term}:</strong> ${results.average.toFixed(2)}</p>
+                    <p><strong>Status ${term}:</strong> <span class="status-${results.status.toLowerCase()}">${results.status}</span></p>
+                    <p><strong>Rank ${term}:</strong> ${ordinal(results.rank)}</p>
+                </div>
+            `;
+        };
+
+        if (selectedTerm === 'Term 1' || selectedTerm === 'Term 2') {
+            const termResults = calculateTermResults(student.id, selectedTerm, studentSubjects);
+            termResults.rank = calculateRank(student.id, allStudentsInSection, selectedTerm);
+            tableContainer.innerHTML = renderTermTable(selectedTerm, termResults);
+        } else if (selectedTerm === 'All') {
+            const term1Results = calculateTermResults(student.id, 'Term 1', studentSubjects);
+            term1Results.rank = calculateRank(student.id, allStudentsInSection, 'Term 1');
+            
+            const term2Results = calculateTermResults(student.id, 'Term 2', studentSubjects);
+            term2Results.rank = calculateRank(student.id, allStudentsInSection, 'Term 2');
+
+            const allTermResults = {
+                subjectDetails: {},
+                total: 0,
+                average: 0,
+                status: '',
+                rank: 0,
+            };
+
+            studentSubjects.forEach(subject => {
+                const sumT1 = term1Results.subjectDetails[subject]?.sum || 0;
+                const sumT2 = term2Results.subjectDetails[subject]?.sum || 0;
+                const averageSum = (sumT1 + sumT2) / 2;
+                allTermResults.subjectDetails[subject] = { averageSum };
+                allTermResults.total += averageSum;
+            });
+
+            if (studentSubjects.length > 0) {
+                allTermResults.average = allTermResults.total / studentSubjects.length;
+            }
+            allTermResults.status = allTermResults.average >= 50 ? 'Pass' : 'Fail';
+            allTermResults.rank = calculateOverallRank(student.id, allStudentsInSection);
+            
+            let html = renderTermTable('Term 1', term1Results);
+            html += renderTermTable('Term 2', term2Results);
+            html += `
+                <h3 style="margin-top: 20px; font-size: 1.2em;">All Term Summary</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Average Sum</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${Object.entries(allTermResults.subjectDetails).map(([subject, data]) => `
+                            <tr>
+                                <td>${subject}</td>
+                                <td><strong>${data.averageSum.toFixed(2)}</strong></td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="comment-block">
+                    <p><strong>Total (Sum of Averages):</strong> ${allTermResults.total.toFixed(2)}</p>
+                    <p><strong>Overall Average:</strong> ${allTermResults.average.toFixed(2)}</p>
+                    <p><strong>Overall Status:</strong> <span class="status-${allTermResults.status.toLowerCase()}">${allTermResults.status}</span></p>
+                    <p><strong>Overall Rank:</strong> ${ordinal(allTermResults.rank)}</p>
+                </div>
+            `;
+            tableContainer.innerHTML = html;
+        }
+      }
+      function viewBehaviorGrades() {
+        const term = document.getElementById("viewBehaviorTerm").value;
+        const student = findById(state.students, state.currentUser.id);
+        if (!student) {
+          showError("studentCommentMsg", "Student not found");
+          return;
+        }
+        const scores = state.scores
+          .filter(
+            (s) =>
+              s.studentId === student.id &&
+              s.subject === "Behavior" &&
+              s.examType === "Behavior" &&
+              (term === "All" || s.term === term)
+          )
+          .sort((a, b) => a.term.localeCompare(b.term));
+        const table = document.getElementById("behaviorTable");
+        table.innerHTML = `
+          <table>
+            <thead>
+              <tr>
+                <th>Term</th>
+                <th>Behavior Grade</th>
+                <th>Teacher</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${scores
+                .map((s) => {
+                  const teacher = findById(state.teachers, s.teacherId);
+                  return `
+                    <tr>
+                      <td>${s.term}</td>
+                      <td>${s.score}</td>
+                      <td>${
+                        teacher
+                          ? `${teacher.firstName} ${teacher.lastName}`
+                          : "Unknown"
+                      }</td>
+                      <td>${new Date(s.timestamp).toLocaleDateString()}</td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+      function exportScores() {
+        if (!config.permissions.reportGeneration) {
+          showError("studentCommentMsg", "Report generation is currently disabled");
+          return;
+        }
+        const term = document.getElementById("viewTerm").value;
+        const student = findById(state.students, state.currentUser.id);
+        if (!student) {
+          showError("studentCommentMsg", "Student not found");
+          return;
+        }
+        const scores = state.scores
+          .filter(
+            (s) =>
+              s.studentId === student.id &&
+              (term === "All" || s.term === term) &&
+              s.examType !== "Behavior"
+          )
+          .sort((a, b) => a.subject.localeCompare(b.subject) || a.term.localeCompare(b.term));
+        const headers = [
+          "Subject",
+          "Term",
+          "Exam Type",
+          "Score",
+          "Status",
+          "Teacher",
+          "Date",
+        ];
+        const data = scores.map((s) => {
+          const teacher = findById(state.teachers, s.teacherId);
+          return [
+            s.subject,
+            s.term,
+            s.examType,
+            s.score,
+            s.score >= 50 ? "Pass" : "Fail",
+            teacher ? `${teacher.firstName} ${teacher.lastName}` : "Unknown",
+            new Date(s.timestamp).toLocaleDateString(),
+          ];
+        });
+        const csv = [
+          headers.join(","),
+          ...data.map((row) => row.join(",")),
+        ].join("\n");
+        const blob = new Blob([csv], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `scores_${student.id}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }
+      // Comment Management
+      function populateCommentTeacherSelect() {
+        const student = findById(state.students, state.currentUser.id);
+        const teacherSelect = document.getElementById("commentTeacher");
+        teacherSelect.innerHTML = '<option value="">Select Teacher</option>';
+        if (!student) return;
+        const teachers = state.teachers
+          .filter((t) =>
+            t.gradeSectionPairs.some(
+              (p) =>
+                p.grade === student.grade &&
+                p.section === student.section &&
+                p.stream === student.stream
+            )
+          )
+          .sort((a, b) => {
+            const nameA = `${a.firstName} ${a.lastName}`.toLowerCase();
+            const nameB = `${b.firstName} ${b.lastName}`.toLowerCase();
+            return nameA.localeCompare(nameB);
+          });
+        teachers.forEach((teacher) => {
+          teacherSelect.innerHTML += `
+            <option value="${teacher.id}">${teacher.firstName} ${teacher.lastName} (${teacher.subjectSpecialty})</option>
+          `;
+        });
+      }
+      function sendComment() {
+        if (!config.permissions.commentSystem) {
+          showError("studentCommentMsg", "Comment system is currently disabled");
+          return;
+        }
+        const teacherId = document.getElementById("commentTeacher").value;
+        const commentText = document
+          .getElementById("studentComment")
+          .value.trim();
+        const student = findById(state.students, state.currentUser.id);
+        if (!teacherId || !commentText) {
+          showError("studentCommentMsg", "Please select a teacher and enter a comment");
+          return;
+        }
+        if (!student) {
+          showError("studentCommentMsg", "Student not found");
+          return;
+        }
+        const teacher = findById(state.teachers, teacherId);
+        if (!teacher) {
+          showError("studentCommentMsg", "Teacher not found");
+          return;
+        }
+        state.comments.push({
+          id: nextId(state.comments, 1),
+          studentId: student.id,
+          teacherId: Number(teacherId),
+          comment: commentText,
+          date: new Date().toISOString(),
+          response: "",
+          responseDate: "",
+          respondedBy: null,
+          status: "Pending",
+        });
+        saveData();
+        showSuccess("studentCommentMsg", "Comment sent successfully!");
+        document.getElementById("studentComment").value = "";
+        renderStudentComments();
+      }
+      function renderStudentComments() {
+        const student = findById(state.students, state.currentUser.id);
+        const commentsList = document.getElementById("studentCommentsList");
+        if (!student) {
+          commentsList.innerHTML = "<p>No student data available.</p>";
+          return;
+        }
+        const comments = state.comments
+          .filter((c) => c.studentId === student.id)
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        commentsList.innerHTML = comments
+          .map((c) => {
+            const teacher = findById(state.teachers, c.teacherId);
+            const responder = c.respondedBy
+              ? findById(state.teachers, c.respondedBy)
+              : null;
+            return `
+              <div class="comment-block">
+                <p><strong>To:</strong> ${
+                  teacher
+                    ? `${teacher.firstName} ${teacher.lastName} (${teacher.subjectSpecialty})`
+                    : "Unknown"
+                }</p>
+                <p><strong>Comment:</strong> ${c.comment}</p>
+                <p><strong>Date:</strong> ${new Date(
+                  c.date
+                ).toLocaleDateString()}</p>
+                <p><strong>Status:</strong> ${c.status}</p>
+                ${
+                  c.response
+                    ? `
+                      <div class="response">
+                        <p><strong>Response:</strong> ${c.response}</p>
+                        <p><strong>Responded by:</strong> ${
+                          responder
+                            ? `${responder.firstName} ${responder.lastName}`
+                            : "Unknown"
+                        }</p>
+                        <p><strong>Response Date:</strong> ${new Date(
+                          c.responseDate
+                        ).toLocaleDateString()}</p>
+                      </div>
+                    `
+                    : ""
+                }
+              </div>
+            `;
+          })
+          .join("") || "<p>No comments available.</p>";
+      }
+      function renderTeacherComments() {
+        const teacher = findById(state.teachers, state.currentUser.id);
+        const commentsContainer = document.getElementById(
+          "teacherCommentsContainer"
+        );
+        if (!teacher) {
+          commentsContainer.innerHTML = "<p>No teacher data available.</p>";
+          return;
+        }
+        const comments = state.comments
+          .filter(
+            (c) =>
+              c.teacherId === teacher.id &&
+              c.status === "Pending"
+          )
+          .sort((a, b) => new Date(b.date) - new Date(a.date));
+        commentsContainer.innerHTML = comments
+          .map((c) => {
+            const student = findById(state.students, c.studentId);
+            return `
+              <div class="comment-block">
+                <p><strong>From:</strong> ${
+                  student
+                    ? `${student.firstName} ${student.lastName} (Grade ${student.grade} ${student.section}${
+                        student.stream ? ", " + student.stream : ""
+                      })`
+                    : "Unknown"
+                }</p>
+                <p><strong>Comment:</strong> ${c.comment}</p>
+                <p><strong>Date:</strong> ${new Date(
+                  c.date
+                ).toLocaleDateString()}</p>
+                <textarea id="response_${c.id}" rows="3" placeholder="Write your response..." aria-label="Enter Response"></textarea>
+                <button class="primary" style="margin-top: 8px" onclick="respondToComment(${c.id})">Respond</button>
+              </div>
+            `;
+          })
+          .join("") || "<p>No pending comments.</p>";
+      }
+      function respondToComment(commentId) {
+        const comment = state.comments.find((c) => c.id === Number(commentId));
+        const responseText = document
+          .getElementById(`response_${commentId}`)
+          .value.trim();
+        const teacher = findById(state.teachers, state.currentUser.id);
+        if (!comment || !responseText) {
+          showError("teacherMsg", "Please enter a response");
+          return;
+        }
+        if (!teacher) {
+          showError("teacherMsg", "Teacher not found");
+          return;
+        }
+        comment.response = responseText;
+        comment.responseDate = new Date().toISOString();
+        comment.respondedBy = teacher.id;
+        comment.status = "Responded";
+        saveData();
+        showSuccess("teacherMsg", "Response sent successfully!");
+        renderTeacherComments();
+        if (state.currentUser.role === "admin") {
+          renderCommentsTable(1);
+        }
+      }
+      function renderCommentsTable(page) {
+        const tbody = document.getElementById("commentsTableBody");
+        const filteredComments = state.comments.sort(
+          (a, b) => new Date(b.date) - new Date(a.date)
+        );
+        const start = (page - 1) * config.pageSize;
+        const end = start + config.pageSize;
+        const paginatedComments = filteredComments.slice(start, end);
+        tbody.innerHTML = "";
+        paginatedComments.forEach((c) => {
+          const student = findById(state.students, c.studentId);
+          const teacher = findById(state.teachers, c.teacherId);
+          const responder = c.respondedBy
+            ? findById(state.teachers, c.respondedBy)
+            : null;
+          tbody.innerHTML += `
+            <tr>
+              <td>${c.id}</td>
+              <td>${
+                student
+                  ? `${student.firstName} ${student.lastName}`
+                  : "Unknown"
+              }</td>
+              <td>${
+                teacher
+                  ? `${teacher.firstName} ${teacher.lastName}`
+                  : "Unknown"
+              }</td>
+              <td>${c.comment}</td>
+              <td>${new Date(c.date).toLocaleDateString()}</td>
+              <td>${c.response || "N/A"}</td>
+              <td>${
+                c.responseDate
+                  ? new Date(c.responseDate).toLocaleDateString()
+                  : "N/A"
+              }</td>
+              <td>${
+                responder
+                  ? `${responder.firstName} ${responder.lastName}`
+                  : "N/A"
+              }</td>
+              <td>${c.status}</td>
+              <td>
+                <button class="secondary" onclick="deleteComment(${c.id})">Delete</button>
+              </td>
+            </tr>
+          `;
+        });
+        renderPagination(
+          "commentsPagination",
+          filteredComments.length,
+          page,
+          (p) => renderCommentsTable(p)
+        );
+      }
+      function deleteComment(id) {
+        if (!confirm("Are you sure you want to delete this comment?")) return;
+        state.comments = state.comments.filter((c) => c.id !== Number(id));
+        saveData();
+        renderCommentsTable(1);
+        if (state.currentUser.role === "teacher") {
+          renderTeacherComments();
+        }
+        if (state.currentUser.role === "student") {
+          renderStudentComments();
+        }
+        showSuccess("teacherMsg", "Comment deleted successfully!");
+      }
+      // Info Viewing
+      function viewStudentInfo() {
+        const studentId = document.getElementById("adminStudentId").value;
+        const student = findById(state.students, studentId);
+        const table = document.getElementById("studentInfoTable");
+        if (!student) {
+          table.innerHTML = "<p>Student not found.</p>";
+          return;
+        }
+        const scores = state.scores
+          .filter((s) => s.studentId === Number(studentId))
+          .sort((a, b) => a.subject.localeCompare(b.subject) || a.term.localeCompare(b.term));
+        table.innerHTML = `
+          <h3>Student: ${student.firstName} ${student.middleName} ${student.lastName}</h3>
+          <p><strong>ID:</strong> ${student.id}</p>
+          <p><strong>Grade:</strong> ${student.grade}</p>
+          <p><strong>Section:</strong> ${student.section}</p>
+          <p><strong>Stream:</strong> ${student.stream || "N/A"}</p>
+          <p><strong>Gender:</strong> ${student.gender}</p>
+          <p><strong>Phone:</strong> ${student.phone}</p>
+          <p><strong>Emergency Contact:</strong> ${student.emergencyName} (${student.emergencyPhone})</p>
+          <p><strong>Username:</strong> ${student.username}</p>
+          <h3>Scores</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Subject</th>
+                <th>Term</th>
+                <th>Exam Type</th>
+                <th>Score</th>
+                <th>Status</th>
+                <th>Teacher</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${scores
+                .map((s) => {
+                  const teacher = findById(state.teachers, s.teacherId);
+                  return `
+                    <tr>
+                      <td>${s.subject}</td>
+                      <td>${s.term}</td>
+                      <td>${s.examType}</td>
+                      <td>${s.score}</td>
+                      <td class="status-${
+                        s.score >= 50 && s.examType !== "Behavior"
+                          ? "pass"
+                          : s.examType === "Behavior"
+                          ? ""
+                          : "fail"
+                      }">${
+                        s.examType === "Behavior"
+                          ? "N/A"
+                          : s.score >= 50
+                          ? "Pass"
+                          : "Fail"
+                      }</td>
+                      <td>${
+                        teacher
+                          ? `${teacher.firstName} ${teacher.lastName}`
+                          : "Unknown"
+                      }</td>
+                      <td>${new Date(s.timestamp).toLocaleDateString()}</td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+      function viewTeacherInfo() {
+        const teacherId = document.getElementById("adminTeacherId").value;
+        const teacher = findById(state.teachers, teacherId);
+        const table = document.getElementById("teacherInfoTable");
+        if (!teacher) {
+          table.innerHTML = "<p>Teacher not found.</p>";
+          return;
+        }
+        const scores = state.scores
+          .filter((s) => s.teacherId === Number(teacherId))
+          .sort((a, b) => a.subject.localeCompare(b.subject) || a.term.localeCompare(b.term));
+        table.innerHTML = `
+          <h3>Teacher: ${teacher.firstName} ${teacher.middleName} ${teacher.lastName}</h3>
+          <p><strong>ID:</strong> ${teacher.id}</p>
+          <p><strong>Gender:</strong> ${teacher.gender}</p>
+          <p><strong>Subject Specialty:</strong> ${teacher.subjectSpecialty}</p>
+          <p><strong>Grade-Section-Stream Pairs:</strong> ${
+            teacher.gradeSectionPairs
+              ? teacher.gradeSectionPairs
+                  .map(
+                    (p) =>
+                      `Grade ${p.grade} - Section ${p.section}${
+                        p.stream ? " (" + p.stream + ")" : ""
+                      }`
+                  )
+                  .join(", ")
+              : "None"
+          }</p>
+          <p><strong>Username:</strong> ${teacher.username}</p>
+          <h3>Scores Assigned</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Student</th>
+                <th>Grade</th>
+                <th>Section</th>
+                <th>Stream</th>
+                <th>Subject</th>
+                <th>Term</th>
+                <th>Exam Type</th>
+                <th>Score</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${scores
+                .map((s) => {
+                  const student = findById(state.students, s.studentId);
+                  return `
+                    <tr>
+                      <td>${
+                        student
+                          ? `${student.firstName} ${student.lastName}`
+                          : "Unknown"
+                      }</td>
+                      <td>${s.grade}</td>
+                      <td>${s.section}</td>
+                      <td>${s.stream || "N/A"}</td>
+                      <td>${s.subject}</td>
+                      <td>${s.term}</td>
+                      <td>${s.examType}</td>
+                      <td>${s.score}</td>
+                      <td>${new Date(s.timestamp).toLocaleDateString()}</td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        `;
+      }
+      // Initialize
+      document.addEventListener("DOMContentLoaded", () => {
+        showPage("loginPage");
+        renderHeader();
+        populateSectionSelect();
+        populateSubjectSelect();
+        if (state.currentUser) {
+          initializeDashboard();
+        }
+      });
+    </script>
+  </body>
+</html>
